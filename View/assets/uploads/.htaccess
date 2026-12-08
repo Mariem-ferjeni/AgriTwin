@@ -1,0 +1,5 @@
+# Dossier des photos envoyées : aucun script ne doit pouvoir y être exécuté
+<FilesMatch "\.(php|phtml|phar|php\d)$">
+    Require all denied
+</FilesMatch>
+Options -Indexes
