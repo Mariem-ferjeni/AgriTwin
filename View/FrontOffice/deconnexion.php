@@ -1,0 +1,7 @@
+<?php
+// Déconnexion : on vide puis on détruit la session
+require_once '../../session.php';
+session_unset();
+session_destroy();
+header('Location: connexion.php');
+exit;

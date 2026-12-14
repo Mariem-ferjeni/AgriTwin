@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<!-- Ouverture d'AgriTwin (page de connexion) : une graine tombe, la tige pousse, les feuilles s'ouvrent.
+     Animation purement visuelle, utilisée comme image de fond dans style.css. -->
+<style>
+    .graine { fill: #e2a54a; animation: tombe .7s cubic-bezier(.3, 0, .6, 1.5) both; }
+    .tige { fill: none; stroke: #8fbf6a; stroke-width: 5; stroke-linecap: round;
+            stroke-dasharray: 150; stroke-dashoffset: 150; animation: pousse 1s .5s ease-out forwards; }
+    .feuille { fill: #8fbf6a; scale: 0; animation: ouvre .55s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+    .foncee { fill: #3d7a4a; }
+    .f1 { animation-delay: .9s; } .f2 { animation-delay: 1.05s; } .f3 { animation-delay: 1.25s; } .f4 { animation-delay: 1.4s; }
+    .pousse { transform-origin: 100px 170px; animation: efface .4s 1.75s ease-in forwards; }
+    @keyframes tombe { from { opacity: 0; translate: 0 -60px; } to { opacity: 1; translate: none; } }
+    @keyframes pousse { to { stroke-dashoffset: 0; } }
+    @keyframes ouvre { to { scale: 1; } }
+    @keyframes efface { to { opacity: 0; scale: .6; } }
+</style>
+<g class="pousse">
+    <ellipse class="graine" cx="100" cy="172" rx="10" ry="6"/>
+    <path class="tige" d="M100 170 C100 145 93 128 100 105 S107 70 100 48"/>
+    <!-- chaque feuille part de sa base (0,0) : elle s'ouvre depuis la tige -->
+    <g transform="translate(99 132) rotate(-25)"><path class="feuille f1" d="M0 0 C10 -15 32 -15 40 -4 C30 7 11 8 0 0Z"/></g>
+    <g transform="translate(101 112) rotate(205)"><path class="feuille foncee f2" d="M0 0 C10 -15 32 -15 40 -4 C30 7 11 8 0 0Z"/></g>
+    <g transform="translate(102 86) rotate(-40)"><path class="feuille f3" d="M0 0 C8 -12 26 -12 32 -3 C24 6 9 6 0 0Z"/></g>
+    <g transform="translate(100 50) rotate(240)"><path class="feuille foncee f4" d="M0 0 C8 -12 26 -12 32 -3 C24 6 9 6 0 0Z"/></g>
+</g>
+</svg>
