@@ -30,6 +30,24 @@ require '../layout/front_haut.php';
         <span class="badge"><?= htmlspecialchars($o['type_observation']) ?></span></p>
 </section>
 
+<!-- Frise de suivi : observation, actions dans l'ordre des dates prévues, puis résolution -->
+<section class="carte espace-bas">
+    <h2><?= icone('calendrier') ?> Suivi</h2>
+    <div class="occupation-ligne"><span>Actions terminées</span><strong><?= $o['nb_terminees'] ?> sur <?= $o['nb_actions'] ?></strong></div>
+    <div class="progression"><span style="width: <?= ObservationC::progression($o) ?>%"></span></div>
+    <ol class="frise">
+        <li class="fait"><strong>Observée</strong><small><?= date('d/m/Y', strtotime($o['date_observation'])) ?></small></li>
+        <?php foreach ($actions as $a): ?>
+            <li class="<?= $a['statut'] === 'terminée' ? 'fait' : (ActionAgricoleC::enRetard($a) ? 'retard' : '') ?>">
+                <strong><?= htmlspecialchars($a['nom_action']) ?></strong>
+                <small>prévue le <?= date('d/m/Y', strtotime($a['date_action'])) ?><br><?= ActionAgricoleC::enRetard($a) ? 'en retard' : $a['statut'] ?></small></li>
+        <?php endforeach; ?>
+        <?php if (empty($actions)): ?><li><strong>Action à décider</strong><small>aucune action pour l'instant</small></li><?php endif; ?>
+        <li class="<?= $etat === 'résolue' ? 'fait' : '' ?>"><strong><?= $etat === 'résolue' ? 'Résolue' : 'À résoudre' ?></strong>
+            <small><?= $etat === 'résolue' ? 'toutes les actions sont terminées' : 'quand toutes les actions seront terminées' ?></small></li>
+    </ol>
+</section>
+
 <div class="grille-2">
     <div class="carte">
         <h2><?= icone('observation') ?> Ce qui a été observé</h2>
@@ -60,11 +78,11 @@ require '../layout/front_haut.php';
                     <span class="sous-texte"><?= date('d/m/Y', strtotime($a['date_action'])) ?><?= $a['description'] !== '' ? ' · ' . htmlspecialchars($a['description']) : '' ?></span>
                 </div>
                 <div class="nowrap">
-                    <?php if ($a['statut'] !== 'terminée' && $a['date_action'] <= date('Y-m-d')): ?>
+                    <?php if (ActionAgricoleC::peutTerminer($a)): ?>
                         <form method="POST" action="statutAction.php" class="en-ligne">
                             <?= champCsrf() ?>
                             <input type="hidden" name="id" value="<?= $a['id_action'] ?>">
-                            <button type="submit" class="action" title="Marquer comme terminée"><?= icone('action') ?> Terminée</button>
+                            <button type="submit" class="action" title="Marquer comme terminée"><?= icone('action') ?> Terminer</button>
                         </form>
                     <?php endif; ?>
                     <a class="action" href="formAction.php?id=<?= $a['id_action'] ?>" title="Modifier"><?= icone('modifier') ?></a>

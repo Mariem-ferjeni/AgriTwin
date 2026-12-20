@@ -6,6 +6,8 @@ require_once __DIR__ . '/../Model/ActionAgricole.php';
 class ActionAgricoleC
 {
     const STATUTS = ['planifiée', 'en cours', 'terminée'];
+    const JOURS_PROCHE = 7;      // une action prévue dans 7 jours ou moins est « proche »
+    const JOURS_TRAINE = 14;     // une action « en cours » depuis plus de 14 jours est signalée
 
     // Partie commune : action + observation + parcelle + exploitation + propriétaire (4 JOIN)
     const SELECT_COMPLET = 'SELECT a.*, o.titre AS observation_titre, o.date_observation, o.type_observation, o.id_parcelle,
@@ -111,6 +113,33 @@ class ActionAgricoleC
     public static function enRetard($action)
     {
         return $action['statut'] === 'planifiée' && $action['date_action'] < date('Y-m-d');
+    }
+
+    // Alerte à afficher pour une action, ou null si tout va bien.
+    // niveau : 1 = le plus urgent (le niveau 2 est réservé aux observations graves sans action)
+    public static function alerte($action)
+    {
+        // Nombre de jours entre aujourd'hui et la date prévue (négatif si la date est passée)
+        $jours = (int) (new DateTime('today'))->diff(new DateTime($action['date_action']))->format('%r%a');
+        if ($action['statut'] === 'terminée') {
+            return null;
+        }
+        if (self::enRetard($action)) {
+            return ['niveau' => 1, 'type' => 'Action en retard', 'quand' => 'prévue il y a ' . -$jours . ' jour' . ($jours < -1 ? 's' : '')];
+        }
+        if ($jours < -self::JOURS_TRAINE) {
+            return ['niveau' => 3, 'type' => 'Action à terminer', 'quand' => 'en cours depuis ' . -$jours . ' jours'];
+        }
+        if ($jours >= 0 && $jours <= self::JOURS_PROCHE) {
+            return ['niveau' => 4, 'type' => 'Action proche', 'quand' => [0 => "aujourd'hui", 1 => 'demain'][$jours] ?? 'dans ' . $jours . ' jours'];
+        }
+        return null;
+    }
+
+    // Une action peut être terminée si elle ne l'est pas déjà et si sa date n'est pas dans le futur (règle AC3)
+    public static function peutTerminer($action)
+    {
+        return $action['statut'] !== 'terminée' && $action['date_action'] <= date('Y-m-d');
     }
 
     public static function classeStatut($action)

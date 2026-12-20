@@ -907,3 +907,20 @@ p.alerte { margin: 12px 0 0; }
 .evolution .barre > div { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; border-bottom: 2px solid var(--bordure); }
 .evolution .barre strong { margin-top: 6px; font-size: .9rem; }
 .evolution .barre small { margin-top: 0; white-space: nowrap; }
+
+/* ---------- Module 7 : suivi des observations ---------- */
+.stat-active { outline: 2px solid var(--vert-clair); outline-offset: 2px; }     /* état choisi dans le journal */
+#historique, .entree-journal { scroll-margin-top: 110px; }                       /* sinon le menu fixe cache le titre */
+/* Frise : un point par étape, reliés par une ligne (vert = fait, rouge = en retard) */
+.frise { list-style: none; display: flex; margin: 22px 0 0; padding: 0 0 6px; overflow-x: auto; }
+.frise li { position: relative; flex: 1; min-width: 140px; padding: 26px 12px 0 0; }
+.frise li::before { content: ""; position: absolute; left: 0; top: 7px; width: 100%; height: 3px; background: var(--bordure); }
+.frise li:last-child::before { display: none; }
+.frise li::after { content: ""; position: absolute; left: 0; top: 1px; width: 15px; height: 15px; box-sizing: border-box; border-radius: 50%;
+    background: var(--papier, #fff); border: 3px solid var(--gris); }
+.frise .fait::before { background: var(--vert-clair); }
+.frise .fait::after { background: var(--vert-clair); border-color: var(--vert-clair); }
+.frise .retard::after { background: var(--rouge); border-color: var(--rouge); }
+.frise strong, .frise small { display: block; overflow-wrap: anywhere; }
+.frise strong { font-size: .92rem; }
+.frise small { color: var(--gris); }

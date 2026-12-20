@@ -7,6 +7,7 @@ class ObservationC
 {
     const TYPES = ['maladie', 'sécheresse', 'croissance', 'sol', 'ravageurs', 'irrigation', 'autre'];
     const GRAVITES = ['faible', 'moyenne', 'élevée'];
+    const ETATS = ['à traiter', 'en traitement', 'résolue'];     // calculés par etat(), pas enregistrés en base
     const DOSSIER_PHOTOS = __DIR__ . '/../View/assets/uploads/';
     const PHOTO_MAX = 2 * 1024 * 1024;     // 2 Mo
     const FORMATS_PHOTO = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
@@ -191,6 +192,21 @@ class ObservationC
             return 'à traiter';
         }
         return $observation['nb_terminees'] == $observation['nb_actions'] ? 'résolue' : 'en traitement';
+    }
+
+    // Garde seulement les observations dans l'état choisi (l'état est calculé, on ne peut donc pas le filtrer en SQL simple)
+    public static function filtrerParEtat($liste, $etat)
+    {
+        if (!in_array($etat, self::ETATS, true)) {
+            return $liste;
+        }
+        return array_values(array_filter($liste, fn($o) => self::etat($o) === $etat));
+    }
+
+    // Part des actions terminées, en % (0 s'il n'y a aucune action)
+    public static function progression($observation)
+    {
+        return $observation['nb_actions'] > 0 ? round($observation['nb_terminees'] / $observation['nb_actions'] * 100) : 0;
     }
 
     public static function classeEtat($etat)

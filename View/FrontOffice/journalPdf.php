@@ -12,7 +12,8 @@ exigerAgriculteur();
 $filtreParcelle = (int) ($_GET['parcelle'] ?? 0);
 $filtreType = $_GET['type'] ?? '';
 $filtreGravite = $_GET['gravite'] ?? '';
-$liste = (new ObservationC())->listeObservations($_SESSION['id'], $filtreParcelle, $filtreType, $filtreGravite);
+$filtreEtat = in_array($_GET['etat'] ?? '', ObservationC::ETATS, true) ? $_GET['etat'] : '';
+$liste = ObservationC::filtrerParEtat((new ObservationC())->listeObservations($_SESSION['id'], $filtreParcelle, $filtreType, $filtreGravite), $filtreEtat);
 
 // Actions de SES observations, rangées par observation (comme dans journal.php)
 $actionsParObservation = [];
@@ -32,6 +33,9 @@ if ($filtreType !== '') {
 }
 if ($filtreGravite !== '') {
     $filtres[] = 'gravité ' . $filtreGravite;
+}
+if ($filtreEtat !== '') {
+    $filtres[] = 'état ' . $filtreEtat;
 }
 $etats = array_count_values(array_map(['ObservationC', 'etat'], $liste));
 $e = fn($texte) => htmlspecialchars((string) $texte);
