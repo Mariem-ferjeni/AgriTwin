@@ -31,6 +31,7 @@ class ResultatSimulationC
     // le propriétaire, la culture et sa catégorie.
     const SELECT_COMPLET = 'SELECT r.*, s.nom AS simulation_nom, s.id_parcelle, s.id_culture,
                 p.nom AS parcelle_nom, e.nom AS exploitation_nom, e.id_utilisateur,
+                e.localisation AS exploitation_lieu, p.localisation AS parcelle_lieu, p.type_sol,
                 u.nom AS proprietaire_nom, u.prenom AS proprietaire_prenom,
                 c.nom AS culture_nom, c.variete, k.nom_categorie
             FROM resultat_simulation r

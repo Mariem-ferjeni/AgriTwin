@@ -56,6 +56,19 @@ class SimulationC
         'tomate' => 'tomate', 'olivier' => 'olivier', 'palmier' => 'palmier', 'dattier' => 'palmier',
         'grenad' => 'grenadier', 'citron' => 'citronnier', 'oranger' => 'oranger', 'pommier' => 'pommier',
         'vigne' => 'vigne', 'raisin' => 'vigne', 'blé' => 'cereale', 'orge' => 'cereale', 'avoine' => 'cereale',
+        'pomme de terre' => 'pomme_de_terre', 'piment' => 'piment', 'poivron' => 'piment', 'luzerne' => 'luzerne',
+    ];
+
+    // BONUS 3D :
+    // Villes et gouvernorats reconnus pour chaque paysage (en minuscules et sans accents).
+    // Les paysages sont dessinés dans View/assets/scene3d.js (constante PAYSAGES).
+    const PAYSAGES_3D = [
+        'oasis'     => ['tozeur', 'nefta', 'degache', 'kebili', 'douz', 'gabes', 'medenine', 'djerba', 'jerba', 'zarzis', 'tataouine'],
+        'oliveraie' => ['sfax', 'mahdia', 'el jem', 'sousse', 'monastir', 'msaken', 'moknine', 'enfidha'],
+        'steppe'    => ['kairouan', 'sidi bouzid', 'kasserine', 'sbeitla', 'gafsa'],
+        'nord'      => ['beja', 'jendouba', 'tabarka', 'ain draham', 'bizerte', 'mateur', 'menzel bourguiba', 'siliana', 'kef', 'zaghouan', 'testour'],
+        'cap_bon'   => ['cap bon', 'nabeul', 'hammamet', 'kelibia', 'grombalia', 'korba', 'soliman', 'menzel temime',
+                        'ariana', 'sidi thabet', 'manouba', 'ben arous', 'mornag', 'tunis'],
     ];
 
     // Prix de l'engrais : 2,5 DT par kilogramme.
@@ -476,6 +489,30 @@ class SimulationC
 
         // Aucun mot reconnu : utilisation du modèle générique.
         return 'generique';
+    }
+
+    // Reçoit un ou plusieurs lieux (exploitation, puis parcelle) et retourne le nom du paysage 3D.
+    // Le premier lieu reconnu est utilisé.
+    // Si aucun lieu n'est reconnu, retourne "neutre" : la simulation reste toujours affichée.
+    public static function paysage3D(...$lieux)
+    {
+        foreach ($lieux as $lieu) {
+
+            // Minuscules et sans accents : "Béja", "béja" et "BEJA" deviennent "beja".
+            $lieu = strtr(mb_strtolower((string) $lieu), ['é' => 'e', 'è' => 'e', 'ê' => 'e', 'ï' => 'i', 'î' => 'i', 'â' => 'a', 'à' => 'a', '-' => ' ']);
+
+            foreach (self::PAYSAGES_3D as $paysage => $villes) {
+                foreach ($villes as $ville) {
+
+                    // \b signifie "limite de mot" : "tunis" est reconnu, mais pas à l'intérieur de "tunisie".
+                    if (preg_match('/\b' . $ville . '\b/', $lieu)) {
+                        return $paysage;
+                    }
+                }
+            }
+        }
+
+        return 'neutre';
     }
 
     // ========================================================

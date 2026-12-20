@@ -576,7 +576,7 @@ html.sombre .cal-evenement.recolte { background: #3a4a18; color: #dcef9a; }
 /* ---------- Module 5 : parcelle simulée en 3D (Three.js) ---------- */
 .grille-3d { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
 .grille-3d figure { margin: 0; }
-.scene-3d { height: 400px; border-radius: 18px; overflow: hidden; background: var(--sable); display: flex; align-items: center; justify-content: center; cursor: grab; }
+.scene-3d { height: 480px; border-radius: 18px; overflow: hidden; background: var(--sable); display: flex; align-items: center; justify-content: center; cursor: grab; }
 .scene-3d canvas { display: block; }
 .grille-3d figcaption { margin-top: 8px; font-size: .88rem; color: var(--gris); }
 .grille-3d figcaption strong { display: block; color: var(--texte); }
@@ -888,3 +888,22 @@ html.sombre .stat:nth-child(4) { background: #24452f; }      /* --foret devient 
 html.sombre .badge-planifiee, html.sombre .carte-element-haut .badge-planifiee { background: #1f3a4a; color: #bfe0f2 !important; }
 html.sombre .badge-prete, html.sombre .carte-element-haut .badge-prete { background: #443810; color: #f5dc8c !important; }
 p.alerte { margin: 12px 0 0; }
+
+/* ---------- Module 5 : graphiques de comparaison (une couleur par résultat, la même partout) ---------- */
+/* 4 graphiques ou 4 scènes 3D : deux par ligne (une seule sur téléphone) */
+.grille-comparer, .grille-3d:has(> figure:nth-child(4)) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.serie { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; margin-right: 4px;
+    color: #fff; font-size: .75rem; font-style: normal; font-weight: 700; }
+.serie-1, .progression .serie-1 { background: #3d7a4a; }
+.serie-2, .progression .serie-2 { background: #b8860b; }
+.serie-3, .progression .serie-3 { background: #3f7fa8; }
+.serie-4, .progression .serie-4 { background: #8e5a9e; }
+.progression .serie-perte, .evolution .serie-perte { background: var(--rouge); }
+.duo-finance p { margin: 14px 0 4px; font-size: .93rem; }
+.duo-finance .barre-finance { grid-template-columns: 64px 1fr 100px; margin: 4px 0; }
+/* Évolution : les bâtons, puis la valeur et la date de chaque calcul */
+.evolution { height: 220px; border-bottom: 0; overflow-x: auto; }
+.evolution .barre { min-width: 74px; }
+.evolution .barre > div { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; border-bottom: 2px solid var(--bordure); }
+.evolution .barre strong { margin-top: 6px; font-size: .9rem; }
+.evolution .barre small { margin-top: 0; white-space: nowrap; }

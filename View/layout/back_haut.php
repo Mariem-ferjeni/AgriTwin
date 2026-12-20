@@ -16,7 +16,7 @@ $lienActif = function ($page) use ($pageActive) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($titre) ?> - Administration AgriTwin</title>
-    <link rel="stylesheet" href="../assets/style.css">
+    <link rel="stylesheet" href="../assets/style.css?v=<?= filemtime(__DIR__ . '/../assets/style.css') ?>">
     <script>if (localStorage.getItem('theme') === 'sombre') document.documentElement.classList.add('sombre');</script>
 </head>
 <body class="back">

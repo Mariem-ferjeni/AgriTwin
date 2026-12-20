@@ -46,6 +46,17 @@ $facteurs = [
 // Cette valeur sert de référence pour calculer la largeur des barres financières.
 $maxFinance = max(1, $s['revenu'], $s['cout']);
 
+// Évolution de la marge par hectare : les 8 derniers calculs, du plus ancien au plus récent.
+// La surface est celle enregistrée avec chaque résultat, car elle a pu changer d'un calcul à l'autre.
+$evolution = array_slice($historique, 0, 8);
+usort($evolution, fn($a, $b) => $a['id_resultat'] <=> $b['id_resultat']);
+foreach ($evolution as $i => $r) {
+    $evolution[$i]['marge_ha'] = $r['marge'] / max(0.01, SimulationC::lireParametres($r['parametres'])['superficie']);
+}
+
+// La plus grande marge (en valeur absolue) correspond au bâton le plus haut.
+$maxEvolution = max(1, ...array_map(fn($r) => abs($r['marge_ha']), $evolution));
+
 // Préparation des informations utilisées par le layout.
 $titre = $s['nom'];
 $pageActive = 'simulations';
@@ -173,6 +184,27 @@ require '../partials/parcelle_3d.php'; ?>
         <p><?= count($historique) ?> calcul(s). Cochez-en 2 à 4 pour les comparer.</p>
     </div>
 </div>
+
+<!-- Graphique d'évolution : un bâton par calcul, affiché à partir de 2 calculs -->
+<?php if (count($evolution) >= 2):
+    // Différence entre le dernier calcul et le précédent
+    $ecart = $evolution[count($evolution) - 1]['marge_ha'] - $evolution[count($evolution) - 2]['marge_ha']; ?>
+<div class="carte espace-bas">
+    <h2><?= icone('graphique') ?> Évolution de la marge par hectare</h2>
+    <div class="graphique evolution">
+        <?php foreach ($evolution as $r): ?>
+            <div class="barre" title="<?= htmlspecialchars($r['parametres']) ?>">
+                <div><span class="<?= $r['marge_ha'] < 0 ? 'serie-perte' : '' ?>" style="height: <?= max(3, round(abs($r['marge_ha']) / $maxEvolution * 100)) ?>%"></span></div>
+                <strong class="<?= $r['marge_ha'] < 0 ? 'negatif' : '' ?>"><?= number_format($r['marge_ha'], 0, ',', ' ') ?></strong>
+                <small><?= date('d/m H:i', strtotime($r['date_calcul'])) ?></small>
+            </div>
+        <?php endforeach; ?>
+    </div>
+    <p class="muted">Valeurs en DT par hectare ; un bâton rouge indique une perte. Dernier calcul :
+        <strong class="<?= $ecart < 0 ? 'negatif' : 'positif' ?>"><?= ($ecart > 0 ? '+' : '') . number_format($ecart, 0, ',', ' ') ?> DT/ha</strong>
+        par rapport au précédent.</p>
+</div>
+<?php endif; ?>
 
 <!-- Formulaire qui envoie les identifiants des résultats sélectionnés vers comparer.php -->
 <form id="comparer" method="GET" action="comparer.php" class="barre-comparer" onsubmit="return validerComparaison(this)">
