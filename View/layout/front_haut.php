@@ -41,6 +41,7 @@ $lienActif = function ($page) use ($pageActive) {
             <span class="pastille"><?= htmlspecialchars(mb_strtoupper(mb_substr($_SESSION['prenom'], 0, 1))) ?></span>
             <span><?= htmlspecialchars($_SESSION['prenom']) ?></span>
         </a>
+        <a class="bouton-sortir bouton-loupe <?= $lienActif('recherche') ?>" href="<?= estAdmin() ? '../BackOffice/' : '' ?>recherche.php" title="Rechercher" aria-label="Rechercher"><?= icone('chercher') ?></a>
         <a class="bouton-sortir bouton-cloche <?= $lienActif('notifications') ?>" href="<?= estAdmin() ? '../BackOffice/' : '' ?>notifications.php" title="Notifications"><?= icone('cloche') ?>
             <?php if ($nbNotifications > 0): ?><b class="pastille-notif"><?= $nbNotifications ?></b><?php endif; ?></a>
         <button type="button" class="bouton-sortir bouton-theme" onclick="changerTheme()" title="Mode sombre / clair"><?= icone('lune') ?></button>

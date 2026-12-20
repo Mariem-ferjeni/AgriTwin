@@ -1,4 +1,3 @@
-
 <?php
 // Modèle (entité) : une simulation = une culture testée sur une parcelle avec des paramètres de saison.
 class Simulation

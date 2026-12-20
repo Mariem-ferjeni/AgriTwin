@@ -1,4 +1,3 @@
-
 <?php
 // ============================================================
 // CONTROLEUR DES RESULTATS DE SIMULATION

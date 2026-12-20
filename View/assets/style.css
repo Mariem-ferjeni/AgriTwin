@@ -64,7 +64,7 @@ a { color: var(--vert); }
 /* ---------- Front Office : barre du haut ---------- */
 .barre-front {
     position: sticky; top: 14px; z-index: 10;
-    max-width: 1320px; margin: 14px auto 0;
+    max-width: 1400px; margin: 14px auto 0;
     display: flex; align-items: center; gap: 18px;
     padding: 10px 14px 10px 18px; border-radius: 999px;
 }
@@ -78,12 +78,19 @@ a { color: var(--vert); }
 .menu-front a:hover { background: rgba(163, 177, 138, .25); }
 .menu-front a.actif { background: var(--foret); color: white; font-weight: 600; }
 /* Écrans d'ordinateur étroits : on garde les 7 liens du menu en masquant le texte du logo et le prénom */
-@media (min-width: 701px) and (max-width: 1260px) {
+@media (min-width: 1366px) and (max-width: 1440px) {
+    .barre-front .lien-profil span:not(.pastille) { display: none; }       /* le prénom d'abord */
+}
+@media (min-width: 701px) and (max-width: 1365px) {
     .barre-front .marque span, .barre-front .profil-mini span:not(.pastille) { display: none; }
     .menu-front a { padding: 9px 9px; }
 }
-@media (min-width: 701px) and (max-width: 1000px) {
+@media (min-width: 701px) and (max-width: 1180px) {
     .menu-front a { flex-direction: column; gap: 2px; padding: 6px 8px; font-size: .7rem; border-radius: 14px; }
+}
+@media (min-width: 701px) and (max-width: 880px) {
+    .menu-front a:not(.actif) span { display: none; }                       /* icônes seules, comme sur téléphone */
+    .menu-front a { justify-content: center; }
 }
 
 .profil-mini { display: flex; align-items: center; gap: 10px; font-weight: 600; white-space: nowrap; }
@@ -842,9 +849,10 @@ html.sombre body.back .entete-section { background: rgba(27, 39, 32, .88); }
     input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; }
 }
 @media (max-width: 480px) {
-    .barre-front { gap: 8px; padding: 8px 10px 8px 12px; }                 /* le logo et les 4 boutons tiennent sur 375 px */
+    .barre-front { gap: 8px; padding: 8px 10px 8px 12px; }                 /* le logo et les 5 boutons tiennent sur 360 px */
     .barre-front .marque { font-size: 1.05rem; letter-spacing: 1px; gap: 6px; }
     .barre-front .marque img { width: 36px; height: 36px; }
+    .barre-front .marque span { display: none; }                           /* place pour la loupe */
     .profil-mini { gap: 6px; }
     .profil-mini .pastille { width: 36px; height: 36px; }
 }
@@ -937,3 +945,10 @@ p.alerte { margin: 12px 0 0; }
 .saisons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .saisons .saison-choisie, html.sombre .saisons .saison-choisie { background: var(--vert); color: #fff !important; }
 html.sombre .saisons .saison-choisie { background: #3d7a4a; }
+
+/* ---------- Recherche globale ---------- */
+.bouton-loupe:hover, .bouton-loupe.actif { background: var(--vert); color: white; }
+html.sombre .bouton-loupe.actif, html.sombre .bouton-loupe:hover { background: #3d7a4a; color: #fff; }
+.recherche-globale { margin: 14px 0 10px; }
+.resultats { list-style: none; margin: 14px 0 0; padding: 0; }
+.resultats mark { background: #fde9b8; color: #5c4600; border-radius: 4px; padding: 0 2px; }
