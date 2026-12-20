@@ -62,7 +62,7 @@ require '../layout/back_haut.php';
             <td><?= number_format($pl['superficie'], 2, ',', ' ') ?> ha</td>
             <td><?= date('d/m/Y', strtotime($pl['date_plantation'])) ?></td>
             <td><?= date('d/m/Y', strtotime($pl['date_recolte'])) ?>
-                <span class="sous-texte"><?= PlantationC::statut($pl['date_recolte']) ?></span></td>
+                <span class="sous-texte"><?= PlantationC::statut($pl['date_recolte'], $pl['date_plantation']) ?></span></td>
             <td>
                 <a class="action" href="formPlantation.php?id=<?= $pl['id_plantation'] ?>"><?= icone('modifier') ?> Modifier</a>
                 <form method="POST" action="supprimerPlantation.php" class="en-ligne" onsubmit="return confirm('Supprimer cette plantation ?')">

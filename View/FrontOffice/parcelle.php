@@ -77,7 +77,7 @@ require '../layout/front_haut.php';
             <td><strong><?= htmlspecialchars($pl['culture_nom']) ?></strong> <span class="sous-texte"><?= htmlspecialchars($pl['variete']) ?></span></td>
             <td><?= number_format($pl['superficie'], 2, ',', ' ') ?> ha</td>
             <td><?= date('d/m/Y', strtotime($pl['date_plantation'])) ?></td>
-            <td><?= date('d/m/Y', strtotime($pl['date_recolte'])) ?> · <?= PlantationC::statut($pl['date_recolte']) ?></td>
+            <td><?= date('d/m/Y', strtotime($pl['date_recolte'])) ?> · <?= PlantationC::statut($pl['date_recolte'], $pl['date_plantation']) ?></td>
         </tr>
     <?php endforeach; ?>
 </table>

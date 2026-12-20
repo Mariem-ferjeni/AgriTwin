@@ -20,6 +20,15 @@ if ($id > 0) {
     }
 }
 
+// L'observation vient du lien « Ajouter une action » (?observation=X) ou de l'action modifiée :
+// elle n'est pas choisie dans le formulaire. Elle doit appartenir à l'agriculteur connecté.
+$observation = (new ObservationC())->getObservation($act['id_observation'], $_SESSION['id']);
+if (!$observation) {
+    message('Observation introuvable.', 'erreur');
+    header('Location: journal.php');
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifierCsrf();
     $action = new ActionAgricole(
@@ -27,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         trim($_POST['description'] ?? ''),
         trim($_POST['date_action'] ?? ''),
         $_POST['statut'] ?? '',
-        (int) ($_POST['id_observation'] ?? 0)
+        $observation['id_observation']        // imposée par le serveur, jamais lue dans le formulaire
     );
     $erreurs = $ac->validerAction($action, $_SESSION['id']);     // règle AC1 : SES observations
 
@@ -46,7 +55,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'statut' => $action->getStatut(), 'id_observation' => $action->getIdObservation()];
 }
 
-$observations = (new ObservationC())->listeObservations($_SESSION['id']);
 $retour = $act['id_observation'] > 0 ? 'observation.php?id=' . $act['id_observation'] : 'journal.php';
 $titre = $id > 0 ? 'Modifier une action' : 'Nouvelle action';
 $pageActive = 'journal';

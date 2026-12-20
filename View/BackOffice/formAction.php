@@ -20,6 +20,17 @@ if ($id > 0) {
     }
 }
 
+// Observation imposée quand on vient d'une observation (?observation=X) ou qu'on modifie une action
+$observation = null;
+if ($act['id_observation'] > 0) {
+    $observation = (new ObservationC())->getObservation($act['id_observation']);
+    if (!$observation) {
+        message('Observation introuvable.', 'erreur');
+        header('Location: listeActions.php');
+        exit;
+    }
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifierCsrf();
     $action = new ActionAgricole(
@@ -27,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         trim($_POST['description'] ?? ''),
         trim($_POST['date_action'] ?? ''),
         $_POST['statut'] ?? '',
-        (int) ($_POST['id_observation'] ?? 0)
+        $observation ? $observation['id_observation'] : (int) ($_POST['id_observation'] ?? 0)
     );
     $erreurs = $ac->validerAction($action);
 
@@ -46,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'statut' => $action->getStatut(), 'id_observation' => $action->getIdObservation()];
 }
 
-$observations = (new ObservationC())->listeObservations();
+$observations = $observation ? [] : (new ObservationC())->listeObservations();
 $retour = 'listeActions.php';
 $titre = $id > 0 ? 'Modifier une action' : 'Ajouter une action';
 $pageActive = 'actions';

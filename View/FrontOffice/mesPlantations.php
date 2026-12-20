@@ -75,14 +75,14 @@ require '../layout/front_haut.php';
         <article class="carte-element">
             <div class="carte-element-haut" style="background-image: url('<?= imageCulture($pl['culture_nom']) ?>')">
                 <?= videoFond(videoCulture($pl['culture_nom']), 'video-carte') ?>
-                <span class="badge <?= $avancement >= 100 ? 'badge-admin' : '' ?>"><?= PlantationC::statut($pl['date_recolte']) ?></span>
+                <span class="badge <?= $avancement >= 100 ? 'badge-admin' : '' ?>"><?= PlantationC::statut($pl['date_recolte'], $pl['date_plantation']) ?></span>
             </div>
             <div class="carte-element-corps">
                 <h3><?= htmlspecialchars($pl['culture_nom']) ?> <small class="muted"><?= htmlspecialchars($pl['variete']) ?></small></h3>
                 <ul class="infos">
                     <li><?= icone('parcelle') ?> <?= htmlspecialchars($pl['parcelle_nom'] . ' — ' . $pl['exploitation_nom']) ?></li>
                     <li><?= icone('sol') ?> <?= number_format($pl['superficie'], 2, ',', ' ') ?> ha</li>
-                    <li><?= icone('calendrier') ?> Plantée le <?= date('d/m/Y', strtotime($pl['date_plantation'])) ?>
+                    <li><?= icone('calendrier') ?> <?= $pl['date_plantation'] > date('Y-m-d') ? 'Plantation prévue le' : 'Plantée le' ?> <?= date('d/m/Y', strtotime($pl['date_plantation'])) ?>
                         · récolte le <?= date('d/m/Y', strtotime($pl['date_recolte'])) ?></li>
                 </ul>
                 <div class="progression"><span style="width: <?= $avancement ?>%"></span></div>

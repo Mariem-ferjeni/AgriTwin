@@ -43,7 +43,7 @@
     <div class="ligne-form">
         <div>
             <label for="date_plantation">Date de plantation</label>
-            <input type="date" id="date_plantation" name="date_plantation" value="<?= htmlspecialchars($pla['date_plantation']) ?>" max="<?= date('Y-m-d') ?>">
+            <input type="date" id="date_plantation" name="date_plantation" value="<?= htmlspecialchars($pla['date_plantation']) ?>" min="1950-01-01" max="<?= date('Y-m-d', strtotime('+1 year')) ?>">
             <span class="erreur" id="erreur_date_plantation"><?= $erreurs['date_plantation'] ?? '' ?></span>
         </div>
         <div>

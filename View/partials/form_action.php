@@ -6,9 +6,16 @@
 //   $observations : observations proposées (ObservationC::listeObservations)
 //   $retour       : page du bouton "Annuler"
 ?>
-<form method="POST" novalidate onsubmit="return validerAction(this)">
+<form method="POST" novalidate onsubmit="return validerAction(this)"
+      <?= !empty($observation) ? 'data-date-observation="' . $observation['date_observation'] . '"' : '' ?>>
     <?= champCsrf() ?>
 
+    <?php if (!empty($observation)): ?>
+        <!-- Observation imposée (lien « Ajouter une action » ou modification) : affichée, pas modifiable, pas envoyée -->
+        <label for="observation_concernee">Observation concernée</label>
+        <input type="text" id="observation_concernee" readonly
+               value="<?= htmlspecialchars(date('d/m/Y', strtotime($observation['date_observation'])) . ' — ' . $observation['titre'] . ' (' . $observation['parcelle_nom'] . ')') ?>">
+    <?php else: ?>
     <label for="id_observation">Observation concernée</label>
     <select id="id_observation" name="id_observation">
         <option value="">-- Choisir --</option>
@@ -18,6 +25,7 @@
             </option>
         <?php endforeach; ?>
     </select>
+    <?php endif; ?>
     <span class="erreur" id="erreur_id_observation"><?= $erreurs['id_observation'] ?? '' ?></span>
 
     <label for="nom_action">Action</label>

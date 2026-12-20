@@ -190,8 +190,12 @@ class PlantationC
     }
 
     // Statut affiché à l'agriculteur : comparaison de la date de récolte prévue avec aujourd'hui
-    public static function statut($dateRecolte)
+    // $datePlantation (facultatif) : une plantation dont la date est dans le futur est « Planifiée »
+    public static function statut($dateRecolte, $datePlantation = null)
     {
+        if ($datePlantation !== null && $datePlantation > date('Y-m-d')) {
+            return 'Planifiée';
+        }
         return $dateRecolte <= date('Y-m-d') ? 'Prête à récolter' : 'En croissance';
     }
 
@@ -203,12 +207,12 @@ class PlantationC
         $sup = $plantation->getSuperficie();
         $db = config::getConnexion();
 
-        // Règle PL3 : date réelle, entre 1950 et aujourd'hui
+        // Règle PL3 : date réelle, entre 1950 et un an après aujourd'hui (date future = plantation planifiée)
         $d = DateTime::createFromFormat('Y-m-d', $date);
         if (!$d || $d->format('Y-m-d') !== $date || $date < '1950-01-01') {
             $erreurs['date_plantation'] = 'Veuillez saisir une date valide.';
-        } elseif ($date > date('Y-m-d')) {
-            $erreurs['date_plantation'] = 'La date de plantation ne peut pas être dans le futur.';
+        } elseif ($date > date('Y-m-d', strtotime('+1 year'))) {
+            $erreurs['date_plantation'] = 'On ne peut pas planifier une plantation à plus d\'un an.';
         }
 
         if (!is_numeric($sup) || $sup <= 0) {
