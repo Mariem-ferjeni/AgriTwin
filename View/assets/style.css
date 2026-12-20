@@ -924,3 +924,16 @@ p.alerte { margin: 12px 0 0; }
 .frise strong, .frise small { display: block; overflow-wrap: anywhere; }
 .frise strong { font-size: .92rem; }
 .frise small { color: var(--gris); }
+
+/* ---------- Module 6 : conseils personnalisés ---------- */
+#bibliotheque { scroll-margin-top: 110px; }
+.situation { display: flex; flex-wrap: wrap; gap: 6px 26px; }
+.carte-element-corps h3, .extrait { overflow-wrap: anywhere; }
+.infos + h3 { margin-top: 18px; }
+.raisons { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; }
+.raisons li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 12px; border: 1px solid var(--vert-clair);
+    font-size: .8rem; font-weight: 600; overflow-wrap: anywhere; }
+.raisons .icone { width: 14px; height: 14px; flex-shrink: 0; }
+.saisons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.saisons .saison-choisie, html.sombre .saisons .saison-choisie { background: var(--vert); color: #fff !important; }
+html.sombre .saisons .saison-choisie { background: #3d7a4a; }

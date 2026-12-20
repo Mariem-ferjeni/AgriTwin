@@ -3,6 +3,8 @@
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../Model/ConseilAgricole.php';
 require_once __DIR__ . '/NotificationC.php';
+require_once __DIR__ . '/ObservationC.php';      // observations non résolues (Module 7)
+require_once __DIR__ . '/SimulationC.php';       // paysage3D() : retrouve la région à partir de la localisation
 
 class ConseilAgricoleC
 {
@@ -10,6 +12,21 @@ class ConseilAgricoleC
     const TYPES_CULTURE = ['Toutes cultures', 'Céréales', 'Arbres fruitiers', 'Maraîchage', 'Fourrages'];
     const SAISONS = ['printemps', 'été', 'automne', 'hiver', "toute l'année"];
     const STATUTS = ['en attente', 'publié', 'refusé'];
+
+    // Climat habituel de chaque région (noms de régions : SimulationC::PAYSAGES_3D) => [climat, sujets plus utiles].
+    // Un sujet est un mot cherché dans le nom de la catégorie du conseil (ex. « irrigation »).
+    const CLIMATS = [
+        'oasis'     => ['très sec', ['irrigation', 'sol']],
+        'steppe'    => ['sec', ['irrigation', 'sol']],
+        'oliveraie' => ['sec', ['irrigation']],
+        'cap_bon'   => ['doux', ['protection']],
+        'nord'      => ['humide', ['protection']],
+    ];
+    // Sujets utiles pour chaque type d'observation du journal (Module 7)
+    const SUJETS_OBSERVATION = [
+        'maladie' => ['protection'], 'ravageurs' => ['protection'], 'sécheresse' => ['irrigation'],
+        'irrigation' => ['irrigation'], 'sol' => ['sol', 'fertilisation'],
+    ];
 
     // Partie commune : conseil + catégorie + auteur (2 JOIN)
     const SELECT_COMPLET = 'SELECT c.*, k.nom AS categorie_nom, u.nom AS auteur_nom, u.prenom AS auteur_prenom, u.role AS auteur_role
@@ -58,22 +75,109 @@ class ConseilAgricoleC
         }
     }
 
-    // Conseils publiés adaptés aux cultures plantées par l'agriculteur (Module 4) :
-    // plantation → parcelle → exploitation (propriétaire) et plantation → culture → catégorie de culture
-    public function conseilsPourMesCultures($idUtilisateur, $limite = 3)
+    /* ---------- Conseils personnalisés : culture + saison + climat + observations ---------- */
+
+    // Saison d'une date, d'après son mois : 3-5 printemps, 6-8 été, 9-11 automne, 12-2 hiver
+    public static function saison($date = 'today')
+    {
+        $mois = (int) date('n', strtotime($date));
+        return ['hiver', 'printemps', 'été', 'automne'][intdiv($mois % 12, 3)];
+    }
+
+    public static function saisonSuivante($saison)
+    {
+        return ['hiver' => 'printemps', 'printemps' => 'été', 'été' => 'automne', 'automne' => 'hiver'][$saison];
+    }
+
+    // Situation de l'agriculteur : ses cultures plantées (avec leur parcelle et le climat du lieu)
+    // et ses observations qui ne sont pas encore résolues
+    public function situation($idUtilisateur)
     {
         $db = config::getConnexion();
-        $req = $db->prepare(self::SELECT_COMPLET . " WHERE c.statut = 'publié' AND c.type_culture IN (
-                SELECT kc.nom_categorie
+        $req = $db->prepare('SELECT DISTINCT p.id_parcelle, cu.nom AS culture, kc.nom_categorie AS type_culture,
+                    e.localisation AS lieu, p.localisation AS parcelle_lieu
                 FROM plantation pl
                 JOIN parcelle p           ON p.id_parcelle = pl.id_parcelle
                 JOIN exploitation e       ON e.id_exploitation = p.id_exploitation
                 JOIN culture cu           ON cu.id_culture = pl.id_culture
                 JOIN categorie_culture kc ON kc.id_categorie = cu.id_categorie
-                WHERE e.id_utilisateur = :uid)
-            ORDER BY c.date_publication DESC LIMIT " . (int) $limite);
+                WHERE e.id_utilisateur = :uid
+                ORDER BY cu.nom');
         $req->execute(['uid' => $idUtilisateur]);
-        return $req->fetchAll();
+        $cultures = $req->fetchAll();
+        foreach ($cultures as $i => $cu) {
+            $cultures[$i]['region'] = SimulationC::paysage3D($cu['lieu'], $cu['parcelle_lieu']);
+            $cultures[$i]['lieu'] = trim(explode(',', $cu['lieu'])[0]);      // « Sidi Thabet, Ariana » -> « Sidi Thabet »
+        }
+        $observations = array_filter((new ObservationC())->listeObservations($idUtilisateur),
+            fn($o) => ObservationC::etat($o) !== 'résolue');
+        return ['cultures' => $cultures, 'observations' => $observations];
+    }
+
+    // Vrai si la catégorie du conseil parle d'un des sujets (ex. « irrigation »)
+    private static function parleDe($conseil, $sujets)
+    {
+        foreach ($sujets as $sujet) {
+            if (str_contains(mb_strtolower($conseil['categorie_nom']), $sujet)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Pourquoi ce conseil concerne l'agriculteur : liste de raisons [icône, texte], ou [] s'il ne le concerne pas.
+    // La première raison est toujours la culture ; le climat et une observation peuvent s'ajouter.
+    public static function raisons($conseil, $situation)
+    {
+        // 1. Culture : le conseil doit parler d'un type de culture planté (ou de toutes les cultures)
+        $pourToutes = $conseil['type_culture'] === 'Toutes cultures';
+        $concernees = array_filter($situation['cultures'], fn($cu) => $pourToutes || $cu['type_culture'] === $conseil['type_culture']);
+        if (empty($concernees) && !$pourToutes) {
+            return [];
+        }
+        $noms = array_unique(array_column($concernees, 'culture'));
+        $raisons = [['culture', $pourToutes ? 'Utile pour toutes les cultures' : implode(', ', $noms)]];
+
+        // 2. Climat : le sujet du conseil est important dans la région d'une de ces cultures
+        foreach ($concernees as $cu) {
+            [$climat, $sujets] = self::CLIMATS[$cu['region']] ?? ['', []];
+            if (self::parleDe($conseil, $sujets)) {
+                $raisons[] = ['pluie', 'Climat ' . $climat . ' à ' . $cu['lieu']];
+                break;                                  // une seule région suffit
+            }
+        }
+
+        // 3. Observation non résolue sur une parcelle où pousse une de ces cultures
+        foreach ($situation['observations'] as $o) {
+            if (in_array($o['id_parcelle'], array_column($concernees, 'id_parcelle'))
+                && self::parleDe($conseil, self::SUJETS_OBSERVATION[$o['type_observation']] ?? [])) {
+                $raisons[] = ['observation', 'Observation : ' . mb_strimwidth($o['titre'], 0, 45, '…')];
+                break;
+            }
+        }
+        return $raisons;
+    }
+
+    // Conseils publiés pour l'agriculteur : « moment » (saison actuelle ou toute l'année) et « avenir » (saison prochaine).
+    // Les conseils qui ont le plus de raisons passent en premier ; à égalité, le plus récent d'abord.
+    public function conseilsPourMoi($situation, $saison)
+    {
+        $resultat = ['moment' => [], 'avenir' => []];
+        foreach ($this->listeConseils(['statut' => 'publié']) as $c) {
+            $c['raisons'] = self::raisons($c, $situation);
+            if (empty($c['raisons'])) {
+                continue;
+            }
+            if ($c['saison'] === $saison || $c['saison'] === "toute l'année") {
+                $resultat['moment'][] = $c;
+            } elseif ($c['saison'] === self::saisonSuivante($saison)) {
+                $resultat['avenir'][] = $c;
+            }
+        }
+        $tri = fn($x, $y) => count($y['raisons']) <=> count($x['raisons']);
+        usort($resultat['moment'], $tri);
+        usort($resultat['avenir'], $tri);
+        return ['moment' => array_slice($resultat['moment'], 0, 6), 'avenir' => array_slice($resultat['avenir'], 0, 3)];
     }
 
     public function getConseil($id)

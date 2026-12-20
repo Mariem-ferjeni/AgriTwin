@@ -12,6 +12,17 @@ if (!$c || ($c['statut'] !== 'publié' && $c['id_utilisateur'] != $_SESSION['id'
     header('Location: conseils.php');
     exit;
 }
+// Pourquoi ce conseil concerne l'agriculteur, et est-ce le bon moment ?
+$raisons = ConseilAgricoleC::raisons($c, $cc->situation($_SESSION['id']));
+$saison = ConseilAgricoleC::saison();
+if ($c['saison'] === $saison || $c['saison'] === "toute l'année") {
+    $moment = "C'est le bon moment (" . $saison . ')';
+} elseif ($c['saison'] === ConseilAgricoleC::saisonSuivante($saison)) {
+    $moment = 'À préparer pour la saison prochaine (' . $c['saison'] . ')';
+} else {
+    $moment = 'Hors saison : conseil prévu pour la saison « ' . $c['saison'] . ' »';
+}
+
 // Autres conseils publiés de la même catégorie
 $memeCategorie = array_slice(array_filter(
     $cc->listeConseils(['categorie' => $c['id_categorie_conseil'], 'statut' => 'publié']),
@@ -46,6 +57,14 @@ require '../layout/front_haut.php';
             <li><?= icone('calendrier') ?> Saison : <?= htmlspecialchars($c['saison']) ?></li>
             <li><?= icone('categorie') ?> Catégorie : <?= htmlspecialchars($c['categorie_nom']) ?></li>
         </ul>
+        <h3>Pourquoi ce conseil ?</h3>
+        <ul class="raisons">
+            <li><?= icone('calendrier') ?> <?= htmlspecialchars($moment) ?></li>
+            <?php foreach ($raisons as [$icone, $texte]): ?>
+                <li><?= icone($icone) ?> <?= htmlspecialchars($texte) ?></li>
+            <?php endforeach; ?>
+        </ul>
+        <?php if (empty($raisons)): ?><p class="muted">Ce conseil ne correspond pas aux cultures plantées sur vos parcelles.</p><?php endif; ?>
         <?php if ($c['id_utilisateur'] == $_SESSION['id']): ?>
             <div class="actions-page">
                 <a class="bouton" href="formConseil.php?id=<?= $c['id_conseil'] ?>"><?= icone('modifier') ?> Modifier</a>
