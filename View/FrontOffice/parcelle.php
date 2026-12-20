@@ -71,13 +71,14 @@ require '../layout/front_haut.php';
 <?php if (!empty($plantations)): ?>
 <div class="tableau espace-bas">
 <table>
-    <tr><th>Culture</th><th>Surface</th><th>Plantée le</th><th>Récolte prévue</th></tr>
-    <?php foreach ($plantations as $pl): ?>
+    <tr><th>Culture</th><th>Surface</th><th>Plantation</th><th>Récolte prévue</th></tr>
+    <?php foreach ($plantations as $pl): $statut = PlantationC::statut($pl['date_recolte'], $pl['date_plantation']); ?>
         <tr>
             <td><strong><?= htmlspecialchars($pl['culture_nom']) ?></strong> <span class="sous-texte"><?= htmlspecialchars($pl['variete']) ?></span></td>
             <td><?= number_format($pl['superficie'], 2, ',', ' ') ?> ha</td>
-            <td><?= date('d/m/Y', strtotime($pl['date_plantation'])) ?></td>
-            <td><?= date('d/m/Y', strtotime($pl['date_recolte'])) ?> · <?= PlantationC::statut($pl['date_recolte'], $pl['date_plantation']) ?></td>
+            <td><?= date('d/m/Y', strtotime($pl['date_plantation'])) ?>
+                <?php if ($statut === 'Planifiée'): ?><span class="sous-texte"><?= PlantationC::plantationProche($pl['date_plantation']) ? '⚠ ' : '' ?><?= PlantationC::compteARebours($pl['date_plantation']) ?></span><?php endif; ?></td>
+            <td><?= date('d/m/Y', strtotime($pl['date_recolte'])) ?> <span class="badge <?= PlantationC::classeStatut($statut) ?>"><?= $statut ?></span></td>
         </tr>
     <?php endforeach; ?>
 </table>

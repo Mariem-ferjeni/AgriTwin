@@ -857,7 +857,7 @@ html.sombre .mdp-temporaire { background: #22332a; color: #dfeedd; }
 
 /* ---------- Tableau de bord de l'agriculteur (mesExploitations.php) ---------- */
 .stat-lien { text-decoration: none; }
-html.sombre .stat-lien:nth-child(4) { background: #24452f; }      /* --foret devient clair en mode sombre : on garde un fond foncé */
+html.sombre .stat:nth-child(4) { background: #24452f; }      /* --foret devient clair en mode sombre : on garde un fond foncé */
 #mes-exploitations { scroll-margin-top: 100px; }      /* le titre ne passe pas sous le menu du haut */
 .liste-alertes { list-style: none; margin: 14px 0 0; padding: 0; max-height: 330px; overflow-y: auto;
     scrollbar-width: thin; scrollbar-color: var(--sauge) transparent; }
@@ -881,3 +881,10 @@ html.sombre .stat-lien:nth-child(4) { background: #24452f; }      /* --foret dev
 .couleur-planifiee { background: #5b8fb0; }
 .couleur-croissance { background: var(--tuile-verte); }
 .couleur-prete { background: var(--or); }
+
+/* ---------- Module 4 : badges de statut des plantations (mêmes couleurs que l'anneau du tableau de bord) ---------- */
+.badge-planifiee, .carte-element-haut .badge-planifiee { background: #dbe9f2; color: #24506b; }
+.badge-prete, .carte-element-haut .badge-prete { background: #fde9b8; color: #7a5d00; }
+html.sombre .badge-planifiee, html.sombre .carte-element-haut .badge-planifiee { background: #1f3a4a; color: #bfe0f2 !important; }
+html.sombre .badge-prete, html.sombre .carte-element-haut .badge-prete { background: #443810; color: #f5dc8c !important; }
+p.alerte { margin: 12px 0 0; }

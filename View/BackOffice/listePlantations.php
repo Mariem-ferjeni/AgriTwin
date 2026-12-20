@@ -48,11 +48,11 @@ require '../layout/back_haut.php';
 
 <div class="tableau">
 <table>
-    <tr><th>Culture</th><th>Parcelle</th><th>Propriétaire</th><th>Surface</th><th>Plantée le</th><th>Récolte prévue</th><th>Actions</th></tr>
+    <tr><th>Culture</th><th>Parcelle</th><th>Propriétaire</th><th>Surface</th><th>Plantation</th><th>Récolte prévue</th><th>Actions</th></tr>
     <?php if (empty($liste)): ?>
         <tr><td colspan="7" class="vide">Aucune plantation.</td></tr>
     <?php endif; ?>
-    <?php foreach ($liste as $pl): ?>
+    <?php foreach ($liste as $pl): $statut = PlantationC::statut($pl['date_recolte'], $pl['date_plantation']); ?>
         <tr>
             <td><img class="vignette" src="<?= imageCulture($pl['culture_nom']) ?>" alt=""><strong><?= htmlspecialchars($pl['culture_nom']) ?></strong>
                 <span class="sous-texte"><?= htmlspecialchars($pl['variete'] . ' · ' . $pl['nom_categorie']) ?></span></td>
@@ -60,9 +60,10 @@ require '../layout/back_haut.php';
                 <span class="sous-texte"><?= htmlspecialchars($pl['exploitation_nom']) ?></span></td>
             <td><?= htmlspecialchars($pl['proprietaire_nom'] . ' ' . $pl['proprietaire_prenom']) ?></td>
             <td><?= number_format($pl['superficie'], 2, ',', ' ') ?> ha</td>
-            <td><?= date('d/m/Y', strtotime($pl['date_plantation'])) ?></td>
+            <td><?= date('d/m/Y', strtotime($pl['date_plantation'])) ?>
+                <?php if ($statut === 'Planifiée'): ?><span class="sous-texte"><?= PlantationC::plantationProche($pl['date_plantation']) ? '⚠ ' : '' ?><?= PlantationC::compteARebours($pl['date_plantation']) ?></span><?php endif; ?></td>
             <td><?= date('d/m/Y', strtotime($pl['date_recolte'])) ?>
-                <span class="sous-texte"><?= PlantationC::statut($pl['date_recolte'], $pl['date_plantation']) ?></span></td>
+                <span class="badge <?= PlantationC::classeStatut($statut) ?>"><?= $statut ?></span></td>
             <td>
                 <a class="action" href="formPlantation.php?id=<?= $pl['id_plantation'] ?>"><?= icone('modifier') ?> Modifier</a>
                 <form method="POST" action="supprimerPlantation.php" class="en-ligne" onsubmit="return confirm('Supprimer cette plantation ?')">

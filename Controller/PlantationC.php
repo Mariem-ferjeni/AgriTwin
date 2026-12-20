@@ -199,6 +199,38 @@ class PlantationC
         return $dateRecolte <= date('Y-m-d') ? 'Prête à récolter' : 'En croissance';
     }
 
+    /* ---------- Alertes visuelles des plantations planifiées ---------- */
+
+    const JOURS_ALERTE = 7;     // une plantation prévue dans 7 jours ou moins est « proche »
+
+    // Nombre de jours entre aujourd'hui et la date de plantation (négatif si la date est passée)
+    public static function joursAvantPlantation($datePlantation)
+    {
+        return (int) (new DateTime('today'))->diff(new DateTime($datePlantation))->format('%r%a');
+    }
+
+    public static function plantationProche($datePlantation)
+    {
+        $jours = self::joursAvantPlantation($datePlantation);
+        return $jours > 0 && $jours <= self::JOURS_ALERTE;
+    }
+
+    // Compte à rebours affiché : « demain », « dans 12 jours », ou '' si la date n'est pas dans le futur
+    public static function compteARebours($datePlantation)
+    {
+        $jours = self::joursAvantPlantation($datePlantation);
+        if ($jours <= 0) {
+            return '';
+        }
+        return $jours === 1 ? 'demain' : 'dans ' . $jours . ' jours';
+    }
+
+    // Classe CSS du badge selon le texte renvoyé par statut()
+    public static function classeStatut($statut)
+    {
+        return ['Planifiée' => 'badge-planifiee', 'Prête à récolter' => 'badge-prete'][$statut] ?? '';
+    }
+
     // Validation + règles métier. $idPlantation : 0 = ajout. $idUtilisateur : agriculteur connecté ou null (admin).
     public function validerPlantation($plantation, $idPlantation = 0, $idUtilisateur = null)
     {

@@ -14,10 +14,14 @@ $categories = $kc->listeCategories();
 
 $surface = 0;
 $pretes = 0;
+$planifiees = 0;
 foreach ($liste as $pl) {
     $surface += $pl['superficie'];
-    if (PlantationC::statut($pl['date_recolte']) === 'Prête à récolter') {
+    $statut = PlantationC::statut($pl['date_recolte'], $pl['date_plantation']);
+    if ($statut === 'Prête à récolter') {
         $pretes++;
+    } elseif ($statut === 'Planifiée') {
+        $planifiees++;
     }
 }
 
@@ -39,6 +43,8 @@ require '../layout/front_haut.php';
         <div><strong><?= number_format($surface, 2, ',', ' ') ?> ha</strong><span>Surface plantée</span></div></div>
     <div class="stat"><div class="stat-icone"><?= icone('calendrier') ?></div>
         <div><strong><?= $pretes ?></strong><span>Prêtes à récolter</span></div></div>
+    <div class="stat"><div class="stat-icone"><?= icone('cloche') ?></div>
+        <div><strong><?= $planifiees ?></strong><span>Planifiées</span></div></div>
 </div>
 
 <div class="entete-section">
@@ -71,11 +77,12 @@ require '../layout/front_haut.php';
     <?php foreach ($liste as $pl):
         // Avancement du cycle en % : jours écoulés depuis la plantation / durée du cycle
         $jours = (time() - strtotime($pl['date_plantation'])) / 86400;
-        $avancement = min(100, max(0, round($jours / $pl['duree_cycle'] * 100))); ?>
+        $avancement = min(100, max(0, round($jours / $pl['duree_cycle'] * 100)));
+        $statut = PlantationC::statut($pl['date_recolte'], $pl['date_plantation']); ?>
         <article class="carte-element">
             <div class="carte-element-haut" style="background-image: url('<?= imageCulture($pl['culture_nom']) ?>')">
                 <?= videoFond(videoCulture($pl['culture_nom']), 'video-carte') ?>
-                <span class="badge <?= $avancement >= 100 ? 'badge-admin' : '' ?>"><?= PlantationC::statut($pl['date_recolte'], $pl['date_plantation']) ?></span>
+                <span class="badge <?= PlantationC::classeStatut($statut) ?>"><?= $statut ?></span>
             </div>
             <div class="carte-element-corps">
                 <h3><?= htmlspecialchars($pl['culture_nom']) ?> <small class="muted"><?= htmlspecialchars($pl['variete']) ?></small></h3>
@@ -85,8 +92,15 @@ require '../layout/front_haut.php';
                     <li><?= icone('calendrier') ?> <?= $pl['date_plantation'] > date('Y-m-d') ? 'Plantation prévue le' : 'Plantée le' ?> <?= date('d/m/Y', strtotime($pl['date_plantation'])) ?>
                         · récolte le <?= date('d/m/Y', strtotime($pl['date_recolte'])) ?></li>
                 </ul>
+                <?php if (PlantationC::plantationProche($pl['date_plantation'])): ?>
+                    <p class="alerte"><?= icone('cloche') ?> <span><strong>Plantation proche</strong>
+                        <small>Prévue <?= PlantationC::compteARebours($pl['date_plantation']) ?> : préparez la parcelle.</small></span></p>
+                <?php elseif ($statut === 'Planifiée'): ?>
+                    <small class="muted">Prévue <?= PlantationC::compteARebours($pl['date_plantation']) ?></small>
+                <?php else: ?>
                 <div class="progression"><span style="width: <?= $avancement ?>%"></span></div>
                 <small class="muted"><?= $avancement ?> % du cycle</small>
+                <?php endif; ?>
             </div>
             <div class="carte-element-pied">
                 <a class="action" href="formPlantation.php?id=<?= $pl['id_plantation'] ?>"><?= icone('modifier') ?> Modifier</a>
