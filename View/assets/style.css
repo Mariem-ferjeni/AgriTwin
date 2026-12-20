@@ -854,3 +854,30 @@ html.sombre body.back .entete-section { background: rgba(27, 39, 32, .88); }
     text-align: center; padding: 16px; margin: 8px 0 16px; border-radius: 16px; border: 2px dashed var(--vert-clair);
     background: #e7f1df; color: var(--foret); user-select: all; overflow-wrap: anywhere; }
 html.sombre .mdp-temporaire { background: #22332a; color: #dfeedd; }
+
+/* ---------- Tableau de bord de l'agriculteur (mesExploitations.php) ---------- */
+.stat-lien { text-decoration: none; }
+html.sombre .stat-lien:nth-child(4) { background: #24452f; }      /* --foret devient clair en mode sombre : on garde un fond foncé */
+#mes-exploitations { scroll-margin-top: 100px; }      /* le titre ne passe pas sous le menu du haut */
+.liste-alertes { list-style: none; margin: 14px 0 0; padding: 0; max-height: 330px; overflow-y: auto;
+    scrollbar-width: thin; scrollbar-color: var(--sauge) transparent; }
+.alerte { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; padding: 10px 14px; border-radius: 14px;
+    border-left: 4px solid var(--or); background: var(--creme); color: var(--texte); text-decoration: none; }
+.alerte-urgente { border-left-color: var(--rouge); }
+.alerte:hover { background: var(--sable); }
+.alerte .icone { flex-shrink: 0; }
+.alerte strong, .alerte small { display: block; overflow-wrap: anywhere; }
+.alerte small { color: var(--gris); }
+/* Anneau : un dégradé circulaire coupé aux positions --fin1 et --fin2 calculées en PHP */
+.anneau-zone { display: flex; align-items: center; flex-wrap: wrap; gap: 26px; margin-top: 16px; }
+.anneau { width: 160px; height: 160px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
+    background: conic-gradient(#5b8fb0 0 var(--fin1), var(--tuile-verte) var(--fin1) var(--fin2), var(--or) var(--fin2) 100%); }
+.anneau > span { width: 104px; height: 104px; border-radius: 50%; display: grid; place-content: center; text-align: center; background: var(--papier); }
+.anneau strong { font-size: 1.7rem; line-height: 1.1; }
+.anneau small { color: var(--gris); }
+.anneau-legende { list-style: none; margin: 0; padding: 0; }
+.anneau-legende li { display: flex; align-items: center; gap: 10px; padding: 5px 0; }
+.anneau-legende i { width: 14px; height: 14px; border-radius: 4px; }
+.couleur-planifiee { background: #5b8fb0; }
+.couleur-croissance { background: var(--tuile-verte); }
+.couleur-prete { background: var(--or); }
