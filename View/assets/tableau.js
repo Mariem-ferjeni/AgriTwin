@@ -1,5 +1,6 @@
-// Tableaux du Back Office : tri par colonne, pagination et filtre instantané.
-// Un seul script pour toutes les listes : il cherche chaque <div class="tableau"><table>.
+// Tableaux : un seul script pour toutes les listes, il cherche chaque <div class="tableau"><table>.
+// - partout : sur téléphone, chaque ligne devient une fiche (styles .en-fiches) ;
+// - Back Office : tri par colonne, pagination et filtre instantané.
 // Sans JavaScript, le tableau complet reste affiché.
 
 const LIGNES_PAR_PAGE = 10;
@@ -36,6 +37,16 @@ function lecteurColonne(textes) {
     const niveau = t => NIVEAUX.includes(t.toLowerCase()) ? NIVEAUX.indexOf(t.toLowerCase()) : null;
     const remplis = textes.filter(t => t !== '' && t !== '—');
     return [lireDate, niveau, lireNombreTexte].find(lire => remplis.length > 0 && remplis.every(t => lire(t) !== null)) || (t => t);
+}
+
+// Donne à chaque case le titre de sa colonne : le CSS l'affiche devant la valeur sur téléphone
+function preparerFiches(bloc) {
+    const lignes = [...bloc.querySelector('table').rows];
+    const titres = [...lignes[0].cells].map(th => th.textContent.trim());
+    lignes.slice(1).forEach(ligne => {
+        [...ligne.cells].forEach((td, i) => { if (titres.length === ligne.cells.length) td.dataset.titre = titres[i] || (td.querySelector('[type=checkbox]') ? 'Comparer' : ''); });
+    });
+    bloc.classList.add('en-fiches');
 }
 
 function ameliorerTableau(bloc) {
@@ -124,4 +135,6 @@ function ameliorerTableau(bloc) {
     afficher();
 }
 
-document.querySelectorAll('.tableau').forEach(ameliorerTableau);
+// Le tableau de comparaison (Module 5) garde ses colonnes côte à côte : c'est son but
+document.querySelectorAll('.tableau').forEach(bloc => { if (!bloc.querySelector('.table-comparer')) preparerFiches(bloc); });
+if (document.body.classList.contains('back')) document.querySelectorAll('.tableau').forEach(ameliorerTableau);

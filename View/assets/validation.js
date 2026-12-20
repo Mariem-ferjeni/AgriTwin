@@ -139,6 +139,24 @@ function changerTheme() {
   localStorage.setItem("theme", sombre ? "sombre" : "clair");
 }
 
+// Menu de l'administration sur téléphone et tablette : ouvert (true) ou fermé (false)
+function basculerMenu(ouvert) {
+  const bouton = document.querySelector(".bouton-menu");
+  document.body.classList.toggle("menu-ouvert", ouvert);
+  bouton.setAttribute("aria-expanded", ouvert);
+  // Le clavier suit : dans le menu à l'ouverture, retour au bouton à la fermeture
+  (ouvert ? document.querySelector(".bouton-fermer") : bouton).focus({ preventScroll: true });
+}
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && document.body.classList.contains("menu-ouvert")) basculerMenu(false);
+});
+
+// Bouton « Haut de page » : visible seulement après être descendu d'un écran et demi
+window.addEventListener("scroll", function () {
+  const bouton = document.getElementById("bouton-haut");
+  if (bouton) bouton.classList.toggle("visible", window.scrollY > window.innerHeight * 1.5);
+}, { passive: true });
+
 // Module 1 : Exploitation
 function validerExploitation(form) {
   let valide = true;

@@ -33,7 +33,10 @@ $lienActif = function ($page) use ($pageActive) {
     suivante();
 })();
 </script>
-<aside class="sidebar">
+<!-- Téléphone et tablette : le menu est caché, le bouton « Menu » de l'en-tête l'ouvre (basculerMenu dans validation.js) -->
+<div class="voile-menu" onclick="basculerMenu(false)"></div>
+<aside class="sidebar" id="menu-admin">
+    <button type="button" class="bouton-sortir bouton-fermer" onclick="basculerMenu(false)" title="Fermer le menu" aria-label="Fermer le menu"><?= icone('fermer') ?></button>
     <a class="marque marque-claire" href="listeUtilisateurs.php">
         <img src="../assets/logo-icone.png" alt=""><span>AGRI<b>TWIN</b></span>
     </a>
@@ -78,6 +81,7 @@ $lienActif = function ($page) use ($pageActive) {
 </aside>
 <div class="zone-back">
     <header class="entete-back">
+        <button type="button" class="bouton-sortir bouton-menu" onclick="basculerMenu(true)" aria-controls="menu-admin" aria-expanded="false"><?= icone('menu') ?> Menu</button>
         <h1><?= htmlspecialchars($titre) ?></h1>
         <div class="profil-mini">
             <span class="pastille"><?= htmlspecialchars(mb_strtoupper(mb_substr($_SESSION['prenom'], 0, 1))) ?></span>

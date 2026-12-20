@@ -968,3 +968,72 @@ th[aria-sort="descending"] .tri::after { content: '▼'; opacity: 1; }
     background: var(--papier); border-radius: 999px; box-shadow: var(--ombre); font-weight: 600; }
 .pagination button:disabled { opacity: .4; cursor: default; }
 input.filtre-tableau { display: block; width: 100%; max-width: 340px; margin: 0 0 14px; border-radius: 999px; }
+
+/* ---------- Design : petits écrans et clavier ---------- */
+/* Contour visible quand on navigue avec la touche Tab */
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
+
+/* Un mot très long ne fait plus déborder la page Notifications */
+.liste-notifications { grid-template-columns: minmax(0, 1fr); }
+.liste-notifications li > div { min-width: 0; overflow-wrap: anywhere; }
+
+/* Bouton « Haut de page » */
+.bouton-haut { position: fixed; right: 20px; bottom: 20px; z-index: 15; margin: 0; width: 46px; height: 46px; padding: 0;
+    opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
+.bouton-haut.visible { opacity: 1; visibility: visible; }
+@media (max-width: 700px) { body.front .bouton-haut { bottom: 96px; right: 14px; } }      /* au-dessus du menu du bas */
+@media print { .bouton-haut { display: none; } }
+
+/* Ordinateur portable : les listes larges tiennent dans l'écran */
+@media (min-width: 951px) and (max-width: 1450px) {
+    body.back th, body.back td { padding-left: 10px; padding-right: 10px; }
+}
+body.back td strong { overflow-wrap: anywhere; }
+body.back td:last-child:has(form ~ form) { white-space: normal; min-width: 225px; }       /* 3 boutons ou plus : ils passent à la ligne */
+body.back td:last-child:has(form ~ form) .action { white-space: nowrap; margin: 2px 0; }
+
+/* Menu de l'administration : caché à gauche sur tablette et téléphone, ouvert par le bouton « Menu » */
+.bouton-menu, .bouton-fermer, .voile-menu { display: none; }
+@media (max-width: 950px) {
+    .bouton-menu, .bouton-fermer { display: inline-flex; margin: 0; color: var(--texte) !important; background: var(--papier); }
+    .bouton-menu { border-radius: 999px; padding: 9px 16px 9px 12px; }
+    .bouton-fermer { position: absolute; top: 24px; right: 14px; }
+    .entete-back { gap: 12px; }
+    .entete-back h1 { margin-right: auto; }
+    body.back .sidebar {
+        position: fixed; z-index: 40; top: 0; left: 0; width: min(300px, 86vw); height: 100vh; height: 100dvh; max-height: none; border-radius: 0 28px 28px 0;
+        background: var(--papier); overscroll-behavior: contain;
+        transform: translateX(-105%); visibility: hidden; transition: transform .25s, visibility .25s;
+    }
+    html.sombre body.back .sidebar { background: #1b2720; }
+    body.menu-ouvert .sidebar { transform: none; visibility: visible; }
+    body.menu-ouvert .voile-menu { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(15, 30, 20, .5); }
+    body.menu-ouvert { overflow: hidden; }
+}
+@media (prefers-reduced-motion: reduce) { body.back .sidebar, .bouton-haut { transition: none; } }
+
+/* Téléphone et tablette : chaque ligne d'un tableau devient une fiche « titre : valeur » */
+@media (max-width: 950px) {
+    .en-fiches { background: none; box-shadow: none; padding: 0; overflow: visible; border-radius: 0; }
+    .en-fiches table, .en-fiches tbody, .en-fiches tr, .en-fiches td { display: block; }
+    .en-fiches tr { background: var(--papier); border-radius: 20px; box-shadow: var(--ombre); padding: 8px 16px; margin-bottom: 12px; }
+    .en-fiches tr:hover td { background: none; }
+    .en-fiches td, body.back .en-fiches td { position: relative; min-height: 42px; padding: 9px 0 9px 38%; white-space: normal; overflow-wrap: anywhere; }
+    .en-fiches td::before { content: attr(data-titre); position: absolute; left: 0; top: 11px; width: 35%; color: var(--gris); font-size: .8rem; font-weight: 600; }
+    .en-fiches td:last-child:has(.action) { padding-left: 0; min-width: 0; }              /* les boutons prennent toute la largeur */
+    .en-fiches td:last-child:has(.action)::before, .en-fiches td.vide::before { content: none; }
+    .en-fiches td:last-child .action { margin: 3px 2px; }
+    .en-fiches td.vide { padding: 24px 0; }
+    /* Ligne des titres : cachée, sauf dans l'administration où elle contient les boutons de tri */
+    .en-fiches tr:first-child { display: none; }
+    body.back .en-fiches tr:first-child:has(.tri) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+    .en-fiches tr:first-child:has(.tri)::before { content: 'Trier par'; font-weight: 600; }
+    .en-fiches th { padding: 6px 0 !important; border: none; }
+    .en-fiches th:not(:has(.tri)) { display: none; }
+    input.filtre-tableau { max-width: none; }
+}
+@media (min-width: 701px) and (max-width: 950px) {      /* tablette : deux fiches côte à côte */
+    .en-fiches tbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .en-fiches tr { margin: 0; }
+    .en-fiches tr:first-child, .en-fiches tr:has(td.vide) { grid-column: 1 / -1; }
+}
