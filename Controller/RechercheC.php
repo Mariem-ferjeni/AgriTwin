@@ -20,6 +20,21 @@ class RechercheC
     const LONGUEUR_MIN = 2;      // en dessous, presque tout correspondrait
     const PAR_GROUPE = 5;        // résultats affichés par rubrique avant « Voir tout »
 
+    // Texte tapé par l'utilisateur (?recherche=…), nettoyé : toujours du texte valide de 100 caractères au maximum
+    public static function saisie()
+    {
+        $texte = $_GET['recherche'] ?? '';
+        return is_string($texte) ? mb_substr(trim(mb_scrub($texte)), 0, 100) : '';
+    }
+
+    // Garde les lignes d'une liste dont les $champs contiennent tous les mots tapés (Plantations, Simulations, Journal)
+    public static function filtrer($lignes, $champs, $texte)
+    {
+        $mots = self::mots($texte);
+        return array_values(array_filter($lignes,
+            fn($l) => self::contient(implode(' ', array_map(fn($champ) => $l[$champ], $champs)), $mots)));
+    }
+
     // Texte tapé -> liste de mots (5 au maximum)
     public static function mots($texte)
     {

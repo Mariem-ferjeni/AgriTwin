@@ -6,6 +6,7 @@ require_once '../../session.php';
 require_once '../../Controller/SimulationC.php';
 require_once '../../Controller/ParcelleC.php';
 require_once '../../Controller/CultureC.php';
+require_once '../../Controller/RechercheC.php';
 
 // Cette page est accessible uniquement aux agriculteurs connectés.
 exigerAgriculteur();
@@ -21,6 +22,10 @@ $filtreCulture = (int) ($_GET['culture'] ?? 0);
 // Règle SI1 : seulement les simulations de SES parcelles
 // On récupère les simulations de l'agriculteur connecté selon les filtres sélectionnés.
 $liste = $smc->listeSimulations($_SESSION['id'], $filtreParcelle, $filtreCulture);
+
+// Recherche par mot-clé dans les simulations trouvées.
+$recherche = RechercheC::saisie();
+$liste = RechercheC::filtrer($liste, ['nom', 'culture_nom', 'variete', 'parcelle_nom', 'exploitation_nom'], $recherche);
 
 // Récupération des parcelles de l'agriculteur pour remplir le filtre.
 $parcelles = (new ParcelleC())->listeParcelles($_SESSION['id']);
@@ -100,6 +105,12 @@ require '../layout/front_haut.php';
 <!-- Formulaire GET permettant de filtrer les simulations par parcelle et par culture -->
 <form class="filtres" method="GET">
 
+    <!-- Recherche par mot-clé -->
+    <div class="champ-recherche">
+        <?= icone('chercher') ?>
+        <input type="text" name="recherche" value="<?= htmlspecialchars($recherche) ?>" maxlength="100" placeholder="Nom, culture, parcelle…">
+    </div>
+
     <!-- Filtre par parcelle -->
     <select name="parcelle">
         <option value="0">Toutes les parcelles</option>
@@ -122,11 +133,13 @@ require '../layout/front_haut.php';
     <button type="submit">Filtrer</button>
 
     <!-- Affichage du lien pour réinitialiser les filtres -->
-    <?php if ($filtreParcelle > 0 || $filtreCulture > 0): ?><a class="action" href="mesSimulations.php">Effacer</a><?php endif; ?>
+    <?php if ($filtreParcelle > 0 || $filtreCulture > 0 || $recherche !== ''): ?><a class="action" href="mesSimulations.php">Effacer</a><?php endif; ?>
 </form>
 
 <!-- Si aucune simulation ne correspond aux filtres -->
-<?php if (empty($liste)): ?>
+<?php if (empty($liste) && ($filtreParcelle > 0 || $filtreCulture > 0 || $recherche !== '')): ?>
+    <p class="carte vide">Aucune simulation ne correspond à votre recherche.</p>
+<?php elseif (empty($liste)): ?>
     <p class="carte vide">Aucune simulation. <a href="formSimulation.php">Lancez votre première simulation</a>.</p>
 <?php else: ?>
 

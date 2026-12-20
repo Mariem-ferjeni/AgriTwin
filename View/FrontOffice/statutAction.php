@@ -14,7 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (is_string($_POST['journal'] ?? null)) {
             // Clic depuis le journal : on y revient avec les mêmes filtres (seuls les filtres connus sont gardés)
             parse_str($_POST['journal'], $filtres);
-            $filtres = array_intersect_key($filtres, array_flip(['parcelle', 'type', 'gravite', 'etat']));
+            $filtres = array_intersect_key($filtres, array_flip(['recherche', 'parcelle', 'type', 'gravite', 'etat']));
             $retour = 'journal.php?' . http_build_query($filtres) . '#observation-' . $a['id_observation'];
         }
         $action = new ActionAgricole($a['nom_action'], $a['description'], $a['date_action'], 'terminée', $a['id_observation']);

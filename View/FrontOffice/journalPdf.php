@@ -6,6 +6,7 @@ require_once '../../session.php';
 require_once '../../Controller/ParcelleC.php';
 require_once '../../Controller/ObservationC.php';
 require_once '../../Controller/ActionAgricoleC.php';
+require_once '../../Controller/RechercheC.php';
 require_once '../layout/icones.php';
 exigerAgriculteur();
 
@@ -14,6 +15,8 @@ $filtreType = $_GET['type'] ?? '';
 $filtreGravite = $_GET['gravite'] ?? '';
 $filtreEtat = in_array($_GET['etat'] ?? '', ObservationC::ETATS, true) ? $_GET['etat'] : '';
 $liste = ObservationC::filtrerParEtat((new ObservationC())->listeObservations($_SESSION['id'], $filtreParcelle, $filtreType, $filtreGravite), $filtreEtat);
+$recherche = RechercheC::saisie();
+$liste = RechercheC::filtrer($liste, ['titre', 'description', 'type_observation', 'parcelle_nom', 'exploitation_nom'], $recherche);
 
 // Actions de SES observations, rangées par observation (comme dans journal.php)
 $actionsParObservation = [];
@@ -22,7 +25,7 @@ foreach ((new ActionAgricoleC())->listeActions($_SESSION['id']) as $a) {
 }
 
 // Résumé des filtres choisis, écrit en haut du rapport
-$filtres = [];
+$filtres = $recherche !== '' ? ['mot-clé « ' . $recherche . ' »'] : [];
 foreach ((new ParcelleC())->listeParcelles($_SESSION['id']) as $p) {
     if ($p['id_parcelle'] == $filtreParcelle) {
         $filtres[] = 'parcelle ' . $p['nom'];

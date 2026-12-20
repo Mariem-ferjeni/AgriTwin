@@ -952,3 +952,19 @@ html.sombre .bouton-loupe.actif, html.sombre .bouton-loupe:hover { background: #
 .recherche-globale { margin: 14px 0 10px; }
 .resultats { list-style: none; margin: 14px 0 0; padding: 0; }
 .resultats mark { background: #fde9b8; color: #5c4600; border-radius: 4px; padding: 0 2px; }
+
+/* ---------- Tableaux du Back Office : tri, pagination et filtre instantané (tableau.js) ---------- */
+th .tri, html.sombre th .tri { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; border-radius: 6px; }
+.tri::after { content: '↕'; opacity: .45; }
+th .tri { color: var(--gris) !important; }
+th .tri:hover, th[aria-sort] .tri { color: var(--vert) !important; transform: none; box-shadow: none; }
+html.sombre th .tri { color: var(--gris) !important; }
+html.sombre th .tri:hover, html.sombre th[aria-sort] .tri { color: #a8d88f !important; }
+th .tri:focus-visible { outline: 2px solid var(--vert); outline-offset: 3px; }
+th[aria-sort="ascending"] .tri::after { content: '▲'; opacity: 1; }
+th[aria-sort="descending"] .tri::after { content: '▼'; opacity: 1; }
+.tableau tr[hidden], .pagination[hidden], .pagination button[hidden] { display: none; }
+.pagination { display: flex; align-items: center; justify-content: center; gap: 14px; width: fit-content; margin: 14px auto 0; padding: 8px 14px;
+    background: var(--papier); border-radius: 999px; box-shadow: var(--ombre); font-weight: 600; }
+.pagination button:disabled { opacity: .4; cursor: default; }
+input.filtre-tableau { display: block; width: 100%; max-width: 340px; margin: 0 0 14px; border-radius: 999px; }

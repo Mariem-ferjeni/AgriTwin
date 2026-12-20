@@ -3,6 +3,7 @@
 require_once '../../session.php';
 require_once '../../Controller/PlantationC.php';
 require_once '../../Controller/CategorieCultureC.php';
+require_once '../../Controller/RechercheC.php';
 exigerAgriculteur();
 
 $plc = new PlantationC();
@@ -10,6 +11,8 @@ $kc = new CategorieCultureC();
 $filtreCategorie = (int) ($_GET['categorie'] ?? 0);
 // Règle PL1 : seulement les plantations de SES parcelles
 $liste = $plc->listePlantations($_SESSION['id'], 0, $filtreCategorie);
+$recherche = RechercheC::saisie();
+$liste = RechercheC::filtrer($liste, ['culture_nom', 'variete', 'nom_categorie', 'parcelle_nom', 'exploitation_nom'], $recherche);
 $categories = $kc->listeCategories();
 
 $surface = 0;
@@ -60,6 +63,10 @@ require '../layout/front_haut.php';
 </div>
 
 <form class="filtres" method="GET">
+    <div class="champ-recherche">
+        <?= icone('chercher') ?>
+        <input type="text" name="recherche" value="<?= htmlspecialchars($recherche) ?>" maxlength="100" placeholder="Culture, variété, parcelle…">
+    </div>
     <select name="categorie">
         <option value="0">Toutes les catégories</option>
         <?php foreach ($categories as $k): ?>
@@ -67,10 +74,12 @@ require '../layout/front_haut.php';
         <?php endforeach; ?>
     </select>
     <button type="submit">Filtrer</button>
-    <?php if ($filtreCategorie > 0): ?><a class="action" href="mesPlantations.php">Effacer</a><?php endif; ?>
+    <?php if ($filtreCategorie > 0 || $recherche !== ''): ?><a class="action" href="mesPlantations.php">Effacer</a><?php endif; ?>
 </form>
 
-<?php if (empty($liste)): ?>
+<?php if (empty($liste) && ($filtreCategorie > 0 || $recherche !== '')): ?>
+    <p class="carte vide">Aucune plantation ne correspond à votre recherche.</p>
+<?php elseif (empty($liste)): ?>
     <p class="carte vide">Aucune plantation. Choisissez une culture dans le <a href="catalogue.php">catalogue</a>.</p>
 <?php else: ?>
 <div class="grille-cartes">

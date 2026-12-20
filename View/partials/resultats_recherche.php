@@ -1,7 +1,7 @@
 <?php
 // Page de recherche commune au Front et au Back Office.
 // Variables attendues : $haut (front_haut ou back_haut), $idRecherche (id de l'agriculteur, ou null pour l'administrateur)
-$recherche = is_string($_GET['recherche'] ?? '') ? mb_substr(trim(mb_scrub($_GET['recherche'] ?? '')), 0, 100) : '';
+$recherche = RechercheC::saisie();
 $assezLong = mb_strlen($recherche) >= RechercheC::LONGUEUR_MIN;
 $groupes = $assezLong ? (new RechercheC())->rechercher($recherche, $idRecherche) : [];
 $mots = RechercheC::mots($recherche);

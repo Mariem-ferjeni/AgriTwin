@@ -4,6 +4,7 @@ require_once '../../session.php';
 require_once '../../Controller/ParcelleC.php';
 require_once '../../Controller/ObservationC.php';
 require_once '../../Controller/ActionAgricoleC.php';
+require_once '../../Controller/RechercheC.php';
 exigerAgriculteur();
 
 $oc = new ObservationC();
@@ -11,7 +12,9 @@ $filtreParcelle = (int) ($_GET['parcelle'] ?? 0);
 $filtreType = $_GET['type'] ?? '';
 $filtreGravite = $_GET['gravite'] ?? '';
 $filtreEtat = in_array($_GET['etat'] ?? '', ObservationC::ETATS, true) ? $_GET['etat'] : '';
+$recherche = RechercheC::saisie();
 $avantEtat = $oc->listeObservations($_SESSION['id'], $filtreParcelle, $filtreType, $filtreGravite);
+$avantEtat = RechercheC::filtrer($avantEtat, ['titre', 'description', 'type_observation', 'parcelle_nom', 'exploitation_nom'], $recherche);
 $liste = ObservationC::filtrerParEtat($avantEtat, $filtreEtat);
 $parcelles = (new ParcelleC())->listeParcelles($_SESSION['id']);
 
@@ -35,11 +38,11 @@ foreach ($oc->listeObservations($_SESSION['id'], 0, '', 'élevée') as $o) {
 }
 usort($alertes, fn($x, $y) => $x['niveau'] <=> $y['niveau']);     // le plus urgent en premier
 
-// Compteurs : ils suivent les filtres parcelle, type et gravité. Cliquer sur une tuile choisit l'état.
+// Compteurs : ils suivent le mot-clé et les filtres parcelle, type et gravité. Cliquer sur une tuile choisit l'état.
 $parEtat = array_count_values(array_map(['ObservationC', 'etat'], $avantEtat));
 $parType = array_count_values(array_column($avantEtat, 'type_observation'));
 arsort($parType);                                                 // le type le plus fréquent en premier
-$filtres = array_filter(['parcelle' => $filtreParcelle, 'type' => $filtreType, 'gravite' => $filtreGravite]);
+$filtres = array_filter(['recherche' => $recherche, 'parcelle' => $filtreParcelle, 'type' => $filtreType, 'gravite' => $filtreGravite]);
 $lienEtat = fn($etat) => 'journal.php?' . htmlspecialchars(http_build_query($filtres + ($etat !== '' ? ['etat' => $etat] : []))) . '#historique';
 
 // Regroupement par mois pour l'historique
@@ -49,7 +52,7 @@ $parMois = [];
 foreach ($liste as $o) {
     $parMois[$mois[substr($o['date_observation'], 5, 2)] . ' ' . substr($o['date_observation'], 0, 4)][] = $o;
 }
-$filtreActif = $filtreParcelle > 0 || $filtreType !== '' || $filtreGravite !== '' || $filtreEtat !== '';
+$filtreActif = $recherche !== '' || $filtreParcelle > 0 || $filtreType !== '' || $filtreGravite !== '' || $filtreEtat !== '';
 
 $titre = 'Journal de bord';
 $pageActive = 'journal';
@@ -114,6 +117,10 @@ require '../layout/front_haut.php';
 </div>
 
 <form class="filtres" method="GET">
+    <div class="champ-recherche">
+        <?= icone('chercher') ?>
+        <input type="text" name="recherche" value="<?= htmlspecialchars($recherche) ?>" maxlength="100" placeholder="Titre, description, parcelle…">
+    </div>
     <select name="parcelle">
         <option value="0">Toutes mes parcelles</option>
         <?php foreach ($parcelles as $p): ?>
