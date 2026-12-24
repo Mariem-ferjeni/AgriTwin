@@ -3,6 +3,7 @@
 // Aucune donnée de la base n'est lue : la page est accessible sans authentification.
 // Les boutons mènent toujours à la connexion ou à l'inscription : on choisit son compte
 // (agriculteur ou administrateur) avant d'entrer dans un espace.
+require_once '../../session.php';             // nécessaire au jeton de sécurité de Grigori (assistant)
 require_once '../layout/icones.php';
 
 // Fonctionnalités présentées : [icône, titre, texte]
@@ -130,6 +131,9 @@ $titre = 'AgriTwin - L\'agriculture intelligente';
     </div>
     <p class="accueil-copyright">© <?= date('Y') ?> AgriTwin · Projet universitaire · PHP, MySQL et architecture MVC</p>
 </footer>
+
+<?php $grigoriPublic = true;            // page publique : Grigori parle comme à un visiteur, même si une session est ouverte
+require '../layout/grigori.php';          // Grigori, l'assistant d'AgriTwin ?>
 
 <!-- Animations légères : chaque bloc .apparition apparaît en douceur quand il arrive à l'écran.
      Sans JavaScript, la classe « js » n'est pas ajoutée : tout reste visible. -->
