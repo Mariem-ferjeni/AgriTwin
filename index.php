@@ -1,4 +1,4 @@
 <?php
-// Page d'entrée : redirige vers la page de connexion
-header('Location: View/FrontOffice/connexion.php');
+// Page d'entrée : le visiteur découvre d'abord la page d'accueil publique
+header('Location: View/FrontOffice/accueil.php');
 exit;
