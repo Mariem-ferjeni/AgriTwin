@@ -1,0 +1,73 @@
+/* Messagerie interne (Front Office et Back Office). Couleurs et formes : variables de style.css.
+   À droite, on laisse de la place à Grigori (bouton flottant et bulle de pensée) : il ne cache ni « Envoyer » ni les messages. */
+.messagerie {
+    display: grid; grid-template-columns: 320px minmax(0, 1fr); overflow: hidden;
+    height: calc(100vh - 170px); height: calc(100dvh - 170px); min-height: 420px; margin-right: 226px;
+    background: var(--papier); border: 1px solid var(--bordure); border-radius: 24px; box-shadow: var(--ombre);
+}
+.messagerie-simple { grid-template-columns: minmax(0, 1fr); max-width: 860px; height: calc(100vh - 240px); height: calc(100dvh - 240px); margin: 0 auto; }
+.page:has(.messagerie-simple) .entete-section { max-width: 860px; margin-left: auto; margin-right: auto; }      /* titre aligné sur la conversation */
+
+/* ---------- Liste des conversations (administrateur) ---------- */
+.liste-conversations { overflow-y: auto; padding: 18px 12px; border-right: 1px solid var(--bordure); }
+.liste-conversations h2 { display: flex; align-items: center; gap: 10px; margin: 0 8px 14px; font-size: 1.15rem; }
+.ligne-conversation { display: flex; align-items: center; gap: 12px; padding: 11px 10px; margin-bottom: 4px; border-radius: 18px; color: var(--texte); text-decoration: none; transition: background .2s; }
+.ligne-conversation:hover { background: rgba(163, 177, 138, .18); }
+.ligne-conversation.actif { background: var(--sable); }
+.messagerie .pastille { flex-shrink: 0; }
+.ligne-conversation-texte { flex: 1; min-width: 0; }
+.ligne-conversation-texte > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ligne-conversation-texte span { color: var(--gris); font-size: .88rem; }
+.ligne-conversation.non-lue .ligne-conversation-texte span { color: var(--texte); font-weight: 600; }
+.ligne-conversation-infos { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+.ligne-conversation-infos small { color: var(--gris); font-size: .72rem; white-space: nowrap; }
+.nombre-non-lus { min-width: 21px; height: 21px; padding: 0 6px; border-radius: 99px; background: var(--rouge); color: white; font-size: .75rem; line-height: 21px; text-align: center; }
+
+/* ---------- Conversation ---------- */
+.conversation { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.conversation-tete { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--bordure); overflow-wrap: anywhere; }
+.conversation-vide { margin: auto; }
+.retour-conversations { display: none; }
+.fil-messages { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 20px; background: var(--creme); }
+.message-bulle { max-width: 76%; padding: 10px 15px; border-radius: 20px; overflow-wrap: anywhere; }
+.message-bulle p { margin: 0; }
+.message-bulle small { display: block; margin-top: 4px; font-size: .74rem; }
+.message-moi { align-self: flex-end; background: linear-gradient(135deg, #3d7a4a, #24452f); color: #fff; border-bottom-right-radius: 6px; }
+.message-moi small { text-align: right; color: rgba(255, 255, 255, .85); }
+.message-recu { align-self: flex-start; background: var(--papier); border: 1px solid var(--bordure); border-bottom-left-radius: 6px; }
+.message-recu small { color: var(--gris); }
+.message-nouveau { border: 2px solid var(--vert-clair); }
+
+/* ---------- Zone de saisie ---------- */
+.saisie-message { display: flex; align-items: flex-end; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--bordure); }
+.saisie-champ { flex: 1; min-width: 0; }
+.saisie-champ textarea { display: block; width: 100%; min-height: 48px; max-height: 140px; margin: 0; resize: none; border-radius: 24px; }
+.saisie-champ .erreur:empty { display: none; }
+.saisie-message button { flex-shrink: 0; height: 48px; margin: 0; }
+
+/* ---------- Écran moyen : la bulle de pensée de Grigori passe au-dessus du fil, on garde le bas du fil libre ---------- */
+@media (max-width: 1340px) {
+    .messagerie { margin-right: 0; grid-template-columns: 280px minmax(0, 1fr); }
+    .messagerie-simple { grid-template-columns: minmax(0, 1fr); }
+    .fil-messages { padding-bottom: 130px; }
+    .saisie-message { padding-right: 104px; }
+}
+/* ---------- Tablette et téléphone : la liste OU la conversation ---------- */
+@media (max-width: 950px) {
+    .messagerie { grid-template-columns: minmax(0, 1fr); height: calc(100dvh - 130px); }
+    .messagerie-simple { height: calc(100dvh - 210px); }
+    .liste-conversations { border-right: 0; }
+    .messagerie:not(.conversation-ouverte):not(.messagerie-simple) .conversation,
+    .messagerie.conversation-ouverte .liste-conversations { display: none; }
+    .retour-conversations { display: inline-flex; }
+    .retour-conversations:hover { background: var(--vert); }
+}
+@media (max-width: 700px) {
+    .messagerie { height: calc(100dvh - 178px); min-height: 320px; }
+    .messagerie-simple { height: calc(100dvh - 286px); }          /* au-dessus du menu du bas */
+    .fil-messages { padding: 14px 12px 130px; }
+    .message-bulle { max-width: 86%; }
+    .saisie-message { padding: 10px 92px 10px 12px; gap: 8px; }
+    .saisie-message button { width: 48px; padding: 0; }
+    .saisie-message button span { display: none; }
+}

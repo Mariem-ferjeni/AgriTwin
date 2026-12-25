@@ -111,6 +111,7 @@ Un espace destiné aux agriculteurs permettant de :
 - Consulter les conseils.
 - Suivre les interventions.
 - Interagir avec Grigori.
+- Échanger des messages privés avec l’administration.
 
 ### Back Office — Espace administrateur
 
@@ -118,6 +119,7 @@ Un espace permettant de :
 - Administrer les données de la plateforme.
 - Gérer les utilisateurs et les ressources agricoles.
 - Superviser les conseils et les interventions.
+- Lire les messages des agriculteurs et y répondre.
 - Assurer le suivi de la plateforme.
 
 ---
@@ -235,6 +237,8 @@ Créer une base de données nommée :
 Importer le fichier :
 
 `agritwin_db.sql`
+
+Puis importer `migration_messagerie.sql` (messagerie : ajoute la table `message`, sans supprimer de données).
 
 ### Étape 5 — Configurer la connexion
 

@@ -1199,3 +1199,11 @@ body.accueil { --beige: #f4efe2; background: var(--creme); }
     .accueil-hero-texte > *, .accueil-defiler { animation: none; }
     .js .apparition { opacity: 1; translate: none; transition: none; }
 }
+
+/* ---------- Messagerie : place pour l'icône dans les barres du haut (le reste du style est dans messagerie.css) ---------- */
+@media (max-width: 820px) { .entete-back .profil-mini span:not(.pastille) { display: none; } }
+@media (max-width: 560px) { .barre-front .marque span { display: none; } }
+@media (max-width: 350px) {
+    .barre-front .profil-mini { gap: 3px; }
+    .barre-front .bouton-sortir { padding: 6px; }
+}
