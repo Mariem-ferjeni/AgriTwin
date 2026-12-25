@@ -1,4 +1,4 @@
-# 🌱 AgriTwin
+#  AgriTwin
 
 ### Voir plus loin, cultiver mieux.
 
@@ -14,7 +14,7 @@ AgriTwin a pour objectif de moderniser l’agriculture en proposant une solution
 
 La plateforme associe l’agriculture traditionnelle aux technologies numériques pour favoriser une exploitation plus intelligente et durable des ressources.
 
-## ✨ Fonctionnalités principales
+##  Fonctionnalités principales
 
 ### 1. Gestion des utilisateurs et des exploitations
 - Inscription et authentification des utilisateurs.
@@ -83,7 +83,7 @@ La plateforme associe l’agriculture traditionnelle aux technologies numérique
 
 ---
 
-## 🤖 Grigori — Assistant virtuel
+##  Grigori — Assistant virtuel
 
 Grigori est la mascotte officielle et l’assistant virtuel intelligent d’AgriTwin.
 
@@ -98,7 +98,7 @@ Il accompagne les utilisateurs dans leur navigation et facilite leur expérience
 
 ---
 
-## 🧑‍🌾 Interfaces de la plateforme
+##  Interfaces de la plateforme
 
 ### Front Office — Espace utilisateur
 
@@ -122,7 +122,7 @@ Un espace permettant de :
 
 ---
 
-## 🔐 Sécurité et règles de gestion
+##  Sécurité et règles de gestion
 
 - Authentification sécurisée.
 - Gestion des rôles et des autorisations.
@@ -144,7 +144,7 @@ Un espace permettant de :
 
 ---
 
-## 🛠️ Technologies utilisées
+##  Technologies utilisées
 
 | Technologie | Utilisation |
 |---|---|
@@ -161,7 +161,7 @@ Un espace permettant de :
 
 ---
 
-## 🏗️ Architecture du projet
+##  Architecture du projet
 
 AgriTwin repose sur l’architecture MVC (Modèle-Vue-Contrôleur), la programmation orientée objet (POO) et PDO.
 
@@ -188,7 +188,7 @@ La base de données centralisée du projet est :
 
 ---
 
-## ⚙️ Installation du projet
+##  Installation du projet
 
 ### Prérequis
 
@@ -248,7 +248,7 @@ http://localhost/AgriTwin_Projet/
 
 ---
 
-## 🎯 Objectifs du projet
+## Objectifs du projet
 
 - Digitaliser la gestion agricole.
 - Optimiser l’utilisation des ressources.
@@ -260,7 +260,7 @@ http://localhost/AgriTwin_Projet/
 
 ---
 
-## 🚀 Innovations principales
+##  Innovations principales
 
 - Jumeau numérique agricole.
 - Visualisation interactive en 3D.
@@ -273,7 +273,7 @@ http://localhost/AgriTwin_Projet/
 
 ---
 
-## 👥 Équipe du projet — 404 Found
+##  Équipe du projet — 404 Found
 
 | Membre | Responsabilité |
 |---|---|
@@ -286,7 +286,7 @@ http://localhost/AgriTwin_Projet/
 
 ---
 
-## 🎓 Contexte académique
+##  Contexte académique
 
 - **Établissement :** ESPRIT
 - **Projet :** AgriTwin
@@ -297,13 +297,13 @@ http://localhost/AgriTwin_Projet/
 
 ---
 
-## 🌍 Notre vision
+##  Notre vision
 
 AgriTwin ambitionne de rapprocher l’agriculture et l’innovation numérique en offrant aux agriculteurs des outils intelligents pour anticiper, simuler, gérer et optimiser leurs activités agricoles.
 
 ---
 
-## 📂 Dépôt GitHub
+##  Dépôt GitHub
 
 [Accéder au projet AgriTwin](https://github.com/Mariem-ferjeni/AgriTwin)
 
@@ -311,7 +311,7 @@ AgriTwin ambitionne de rapprocher l’agriculture et l’innovation numérique e
 
 <div align="center">
 
-### 🌱 AgriTwin
+###  AgriTwin
 
 **Voir plus loin, cultiver mieux.**
 
