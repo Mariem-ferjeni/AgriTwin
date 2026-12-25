@@ -1,163 +1,322 @@
-# AgriTwin – Plateforme de suivi agricole
+# 🌱 AgriTwin
 
-## 1. Présentation du projet
+### Voir plus loin, cultiver mieux.
 
-**AgriTwin** est une application web développée avec PHP et MySQL pour aider les agriculteurs à gérer leurs exploitations et suivre leurs activités agricoles.
+**Une agriculture intelligente et durable.**
 
-Le projet utilise :
-
-- **PHP** pour le traitement.
-- **MySQL** pour la base de données.
-- **HTML, CSS et JavaScript** pour l'interface.
-- **MVC, POO et PDO** pour organiser le code.
-
-L'application utilise une seule base de données (`agritwin_db`), une seule authentification et deux rôles : administrateur et agriculteur.
-
-## 2. Les 7 modules
-
-| Module | Fonctionnalité                         | État             |
-| ------ | -------------------------------------- | ---------------- |
-| 1      | Utilisateurs et exploitations          | Terminé et testé |
-| 2      | Gestion des parcelles et interventions | Terminé et testé |
-| 3      | Semences et recommandations            | Terminé et testé |
-| 4      | Gestion des cultures et plantations    | Terminé et testé |
-| 5      | Simulations et résultats agricoles     | Terminé et testé |
-| 6      | Conseils agricoles                     | Intégré et testé |
-| 7      | Journal de bord                        | Intégré et testé |
-
-Chaque module possède ses modèles, ses contrôleurs et ses vues.
-
-## 3. Installation avec XAMPP
-
-1. Copier le dossier `AgriTwin_Projet` dans `C:\xampp\htdocs\`.
-2. Ouvrir XAMPP et démarrer **Apache** et **MySQL**.
-3. Ouvrir phpMyAdmin.
-4. Importer les fichiers SQL dans cet ordre :
-
-   - `agritwin_db.sql`
-   - `module1_motdepasse.sql`
-   - `module2_parcelles.sql`
-   - `module2_demo.sql`
-   - `module2_carte.sql`
-   - `module3_semences.sql`
-   - `module3_demo.sql`
-   - `module4_cultures.sql`
-   - `module4_demo.sql`
-   - `finalisation_palmier.sql`
-   - `module5_simulation.sql`
-   - `module5_demo.sql`
-   - `module6_conseils.sql`
-   - `module6_demo.sql`
-   - `module6_notifications.sql`
-   - `module7_journal.sql`
-   - `module7_demo.sql`
-
-5. Ouvrir le projet dans le navigateur :
-
-   `http://localhost/AgriTwin_Projet/`
-
-La connexion à la base est configurée dans `config.php` :
-
-- Hôte : `localhost`
-- Base : `agritwin_db`
-- Utilisateur : `root`
-- Mot de passe : vide
-
-**Attention :** les scripts SQL de réinstallation suppriment les tables concernées avant de les recréer. Ne les réimportez pas sur une base contenant des données à conserver sans sauvegarde.
-
-## 4. Comptes de démonstration
-
-Mot de passe commun : `AgriTwin2026!`
-
-- Administrateur : `admin@agritwin.tn`
-- Agriculteur : `ahmed@email.com`
-- Agricultrice : `salma@email.com`
-
-L'administrateur accède au Back Office. Les agriculteurs accèdent au Front Office.
-
-## 5. Organisation du projet
-
-| Dossier / fichier   | Rôle                                        |
-| ------------------- | ------------------------------------------- |
-| `config.php`        | Connexion à la base de données avec PDO     |
-| `session.php`       | Gestion des sessions et des rôles           |
-| `Model/`            | Classes représentant les entités            |
-| `Controller/`       | CRUD, validations et règles métier          |
-| `View/FrontOffice/` | Pages destinées aux agriculteurs            |
-| `View/BackOffice/`  | Pages destinées à l'administrateur          |
-| `View/layout/`      | En-têtes, pieds de page et éléments communs |
-| `View/partials/`    | Formulaires et parties réutilisables        |
-| `View/assets/`      | CSS, JavaScript, images et fichiers visuels |
-| `database/`         | Scripts SQL                                 |
-| `docs/`             | Guides et documentation                     |
-
-## 6. Fonctionnement MVC
-
-Le projet suit le modèle MVC :
-
-- **Model :** représente les données et les entités.
-- **View :** affiche les pages et les formulaires.
-- **Controller :** reçoit les actions, vérifie les données et communique avec la base.
-
-Le projet utilise également :
-
-- **POO :** organisation du code avec des classes et des objets.
-- **PDO :** connexion à MySQL et exécution des requêtes SQL.
-
-## 7. Base de données
-
-La base `agritwin_db` contient les tables des sept modules.
-
-Les modules sont liés entre eux. Par exemple :
-
-- Un utilisateur possède des exploitations.
-- Une exploitation contient des parcelles.
-- Une parcelle peut avoir des interventions, des plantations, des simulations et des observations.
-- Une simulation possède un ou plusieurs résultats.
-
-Les relations entre les tables utilisent des clés étrangères pour préserver la cohérence des données.
-
-## 8. Fonctionnalités principales
-
-- Inscription et connexion.
-- Gestion des utilisateurs et des exploitations.
-- Gestion des parcelles et interventions.
-- Gestion des semences et recommandations.
-- Gestion des cultures et plantations.
-- Création de simulations agricoles et comparaison des résultats.
-- Consultation des conseils agricoles.
-- Journal de bord avec observations et actions.
-- Notifications et visualisation de parcelles en 3D.
-
-## 9. Sécurité et validation
-
-L'application utilise plusieurs protections :
-
-- Mots de passe sécurisés avec `password_hash()` et `password_verify()`.
-- Gestion des accès selon le rôle.
-- Requêtes préparées PDO contre les injections SQL.
-- Protection CSRF pour les formulaires.
-- `htmlspecialchars()` pour sécuriser l'affichage.
-- Vérification des données en JavaScript et en PHP.
-- Vérification des droits avant les modifications et suppressions.
-
-## 10. Mot de passe oublié
-
-La récupération ne se fait pas par e-mail.
-
-L'utilisateur contacte l'administrateur, qui peut réinitialiser son mot de passe depuis le Back Office. Un mot de passe temporaire est généré et affiché une seule fois. L'utilisateur doit ensuite choisir un nouveau mot de passe avant d'accéder aux pages privées.
-
-## 11. Documentation complémentaire
-
-Le dossier `docs/` contient :
-
-- Les explications des sept modules.
-- Les tests réalisés.
-- Les consignes de conformité.
-- Les problèmes connus.
-- Le guide d'accès depuis un téléphone.
-- Les crédits des images.
+AgriTwin est une plateforme web intelligente de gestion agricole qui combine la gestion des exploitations, la simulation agricole, la visualisation 3D et l’aide à la décision grâce au concept de jumeau numérique.
 
 ---
 
-**AgriTwin – Une plateforme pour faciliter la gestion et le suivi des activités agricoles.**
+## 📖 Présentation du projet
+
+AgriTwin a pour objectif de moderniser l’agriculture en proposant une solution numérique centralisée permettant aux agriculteurs de gérer leurs activités, de simuler différents scénarios agricoles et d’optimiser leurs décisions.
+
+La plateforme associe l’agriculture traditionnelle aux technologies numériques pour favoriser une exploitation plus intelligente et durable des ressources.
+
+## ✨ Fonctionnalités principales
+
+### 1. Gestion des utilisateurs et des exploitations
+- Inscription et authentification des utilisateurs.
+- Gestion des profils.
+- Gestion des exploitations agricoles.
+- Gestion des rôles et des autorisations.
+- Sécurisation des données personnelles.
+
+### 2. Gestion des parcelles
+- Ajout, modification et suppression des parcelles.
+- Gestion des caractéristiques des parcelles.
+- Géolocalisation des parcelles.
+- Association des parcelles aux exploitations.
+- Vérification de la propriété des données.
+
+### 3. Gestion des semences
+- Gestion du catalogue des semences.
+- Consultation des caractéristiques des semences.
+- Gestion de leur adaptabilité.
+- Aide au choix des semences.
+
+### 4. Gestion des cultures
+- Gestion des cultures et des plantations.
+- Association des plantations aux parcelles.
+- Planification des plantations.
+- Gestion des dates de plantation, y compris les dates futures.
+- Suivi des informations agricoles.
+
+### 5. Simulation agricole et résultats
+
+**Le cœur de l’innovation AgriTwin.**
+
+- Création de simulations agricoles.
+- Configuration des paramètres de simulation.
+- Calcul automatique des résultats côté serveur.
+- Consultation des résultats.
+- Comparaison de 2 à 4 résultats.
+- Sélection et conservation du résultat souhaité.
+- Ajout de commentaires.
+- Visualisation interactive en 3D avec Three.js.
+- Représentation du jumeau numérique agricole.
+- Application des règles de gestion.
+
+**Paramètres de simulation :**
+- Pluviométrie.
+- Température.
+- Irrigation.
+- Fertilisation.
+- Variation.
+
+### 6. Gestion des conseils
+- Gestion des conseils agricoles.
+- Consultation des recommandations.
+- Aide à la prise de décision.
+- Gestion des notifications.
+- Système de notifications intégré.
+
+### 7. Journal des interventions
+- Gestion des observations agricoles.
+- Enregistrement des actions.
+- Suivi des interventions.
+- Gestion des photos.
+- Suivi des statuts.
+- Association des actions aux observations correspondantes.
+- Présélection automatique de l’observation concernée lors de l’ajout d’une action.
+
+---
+
+## 🤖 Grigori — Assistant virtuel
+
+Grigori est la mascotte officielle et l’assistant virtuel intelligent d’AgriTwin.
+
+Il accompagne les utilisateurs dans leur navigation et facilite leur expérience sur la plateforme.
+
+### Fonctionnalités
+- Assistance interactive.
+- Accompagnement des utilisateurs.
+- Interaction adaptée au rôle de l’utilisateur.
+- Identité visuelle personnalisée.
+- Stickers graphiques personnalisés.
+
+---
+
+## 🧑‍🌾 Interfaces de la plateforme
+
+### Front Office — Espace utilisateur
+
+Un espace destiné aux agriculteurs permettant de :
+- Gérer les exploitations et les parcelles.
+- Gérer les semences et les cultures.
+- Effectuer des simulations agricoles.
+- Visualiser les résultats en 3D.
+- Comparer les résultats.
+- Consulter les conseils.
+- Suivre les interventions.
+- Interagir avec Grigori.
+
+### Back Office — Espace administrateur
+
+Un espace permettant de :
+- Administrer les données de la plateforme.
+- Gérer les utilisateurs et les ressources agricoles.
+- Superviser les conseils et les interventions.
+- Assurer le suivi de la plateforme.
+
+---
+
+## 🔐 Sécurité et règles de gestion
+
+- Authentification sécurisée.
+- Gestion des rôles et des autorisations.
+- Gestion des sessions.
+- Protection CSRF.
+- Utilisation des requêtes préparées PDO.
+- Protection contre les injections SQL.
+- Validation des données côté client et serveur.
+- Vérification de la propriété des données.
+- Respect des règles de gestion des simulations.
+
+### Règles spécifiques aux simulations
+
+- Les résultats sont calculés côté serveur.
+- Un utilisateur accède uniquement à ses propres simulations et résultats.
+- La suppression du dernier résultat d’une simulation est interdite.
+- Un seul résultat peut être retenu par simulation.
+- La comparaison est limitée à 2 à 4 résultats appartenant à l’utilisateur.
+
+---
+
+## 🛠️ Technologies utilisées
+
+| Technologie | Utilisation |
+|---|---|
+| PHP | Développement backend |
+| MySQL / MariaDB | Gestion de la base de données |
+| HTML5 | Structure des interfaces |
+| CSS3 | Design et mise en page |
+| JavaScript | Interactivité |
+| Three.js | Visualisation 3D |
+| PDO | Connexion sécurisée à la base de données |
+| XAMPP | Environnement de développement local |
+| Git et GitHub | Gestion des versions |
+| VS Code | Environnement de développement |
+
+---
+
+## 🏗️ Architecture du projet
+
+AgriTwin repose sur l’architecture MVC (Modèle-Vue-Contrôleur), la programmation orientée objet (POO) et PDO.
+
+### Modèle
+- Gestion des données.
+- Interaction avec la base de données.
+- Implémentation de la logique métier.
+
+### Vue
+- Affichage des interfaces.
+- Présentation des données.
+- Interaction avec les utilisateurs.
+
+### Contrôleur
+- Traitement des requêtes.
+- Validation des données.
+- Communication entre les modèles et les vues.
+
+### Base de données
+
+La base de données centralisée du projet est :
+
+`agritwin_db`
+
+---
+
+## ⚙️ Installation du projet
+
+### Prérequis
+
+- XAMPP
+- PHP
+- MySQL ou MariaDB
+- Git
+- Un navigateur web
+
+### Étape 1 — Cloner le dépôt
+
+Ouvrir le terminal et se placer dans le dossier du projet :
+
+cd C:\xampp\htdocs\AgriTwin_Projet
+
+Récupérer les dernières modifications depuis GitHub :
+
+git pull origin main
+
+### Étape 2 — Placer le projet
+
+Le projet doit se trouver dans le répertoire suivant :
+
+```text
+C:\xampp\htdocs\AgriTwin_Projet
+```
+
+### Étape 3 — Démarrer XAMPP
+
+Démarrer les services :
+- Apache
+- MySQL
+
+### Étape 4 — Importer la base de données
+
+Ouvrir phpMyAdmin :
+
+http://localhost/phpmyadmin
+
+Créer une base de données nommée :
+
+`agritwin_db`
+
+Importer le fichier :
+
+`agritwin_db.sql`
+
+### Étape 5 — Configurer la connexion
+
+Vérifier les paramètres de connexion dans le fichier `config.php` et les adapter à votre environnement local.
+
+### Étape 6 — Lancer l’application
+
+Ouvrir le navigateur et accéder à :
+
+http://localhost/AgriTwin_Projet/
+
+---
+
+## 🎯 Objectifs du projet
+
+- Digitaliser la gestion agricole.
+- Optimiser l’utilisation des ressources.
+- Anticiper les résultats agricoles.
+- Comparer différents scénarios avant leur mise en œuvre.
+- Faciliter la prise de décision.
+- Promouvoir une agriculture durable.
+- Rendre les technologies agricoles accessibles et intuitives.
+
+---
+
+## 🚀 Innovations principales
+
+- Jumeau numérique agricole.
+- Visualisation interactive en 3D.
+- Simulation de scénarios agricoles.
+- Comparaison des résultats.
+- Assistant virtuel Grigori.
+- Gestion centralisée des activités agricoles.
+- Suivi des interventions.
+- Recommandations agricoles.
+
+---
+
+## 👥 Équipe du projet — 404 Found
+
+| Membre | Responsabilité |
+|---|---|
+| Ferjani Mariem | Module 5 — Simulation et résultats |
+| Bargaoui Chahed | Module 3 — Gestion des semences |
+| Mehrez Med Rayen | Module 4 — Gestion des cultures |
+| Chaieb Med Rayen | Module 2 — Gestion des parcelles |
+| Laakom Mouna | Module 7 — Journal des interventions |
+| Ben Othmen Nermin | Module 6 — Gestion des conseils |
+
+---
+
+## 🎓 Contexte académique
+
+- **Établissement :** ESPRIT
+- **Projet :** AgriTwin
+- **Équipe :** 404 Found
+- **Année universitaire :** 2026–2027
+- **Domaine :** Agriculture intelligente et jumeau numérique
+- **Architecture :** MVC, POO et PDO
+
+---
+
+## 🌍 Notre vision
+
+AgriTwin ambitionne de rapprocher l’agriculture et l’innovation numérique en offrant aux agriculteurs des outils intelligents pour anticiper, simuler, gérer et optimiser leurs activités agricoles.
+
+---
+
+## 📂 Dépôt GitHub
+
+[Accéder au projet AgriTwin](https://github.com/Mariem-ferjeni/AgriTwin)
+
+---
+
+<div align="center">
+
+### 🌱 AgriTwin
+
+**Voir plus loin, cultiver mieux.**
+
+*Une agriculture intelligente et durable.*
+
+**404 Found — 2026–2027**
+
+</div>
